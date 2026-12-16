@@ -80,6 +80,7 @@ import com.kanapath.app.audio.TtsAvailability
 import com.kanapath.app.data.model.Exercise
 import com.kanapath.app.ui.components.DuoButton
 import com.kanapath.app.ui.components.DuoCard3D
+import com.kanapath.app.ui.components.KanaVisualBadge
 import com.kanapath.app.ui.components.PiplupMascot
 import com.kanapath.app.ui.components.PiplupMood
 import com.kanapath.app.ui.components.TracingCanvasPad
@@ -537,7 +538,7 @@ private fun AudioFlashcardView(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = exercise.emoji, fontSize = 42.sp)
+            KanaVisualBadge(key = exercise.emoji, size = 64.dp)
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = exercise.japanese,
@@ -752,7 +753,7 @@ private fun MultipleChoiceExerciseView(
                         shadowColor = if (isSelected) PiplupBlueShadow else colors.cardShadow
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(text = option.emoji, fontSize = 26.sp)
+                            KanaVisualBadge(key = option.emoji, size = 40.dp)
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = option.japanese,
