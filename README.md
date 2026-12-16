@@ -23,3 +23,7 @@ An offline-first Japanese learning Android app built with Jetpack Compose and Ma
 ## Open-Data Attributions
 - **Stroke-Order Templates:** Generated from [KanjiVG](https://kanjivg.tagaini.net/) (CC-BY-SA 3.0) via `scripts/import_kanjivg.py`.
 - **Vocabulary & Kanji Reference:** Structured using open JLPT N5 progression and [EDRDG](https://www.edrdg.org/) JMdict / KANJIDIC2 conventions.
+
+## License
+- **Source Code:** Licensed under the [MIT License](LICENSE).
+- **Bundled KanjiVG Stroke Data (`app/src/main/assets/tracing/kanjivg_templates.json`):** Licensed under [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
