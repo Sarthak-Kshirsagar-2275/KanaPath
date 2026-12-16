@@ -52,8 +52,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.kanapath.app.audio.JapaneseAudioManager
+import com.kanapath.app.data.curriculum.CharacterTileItem
 import com.kanapath.app.data.repository.JapaneseCurriculumRepository
-import com.kanapath.app.data.repository.JapaneseCurriculumRepository.CharacterTileItem
 import com.kanapath.app.ui.components.DuoButton
 import com.kanapath.app.ui.components.DuoCard3D
 import com.kanapath.app.ui.components.TracingCanvasPad
