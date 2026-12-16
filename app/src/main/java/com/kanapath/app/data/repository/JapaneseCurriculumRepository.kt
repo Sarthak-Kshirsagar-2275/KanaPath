@@ -2,6 +2,7 @@ package com.kanapath.app.data.repository
 
 import com.kanapath.app.data.curriculum.CharacterCatalog
 import com.kanapath.app.data.curriculum.CharacterTileItem
+import com.kanapath.app.data.curriculum.CurriculumJsonLoader
 import com.kanapath.app.data.curriculum.Unit4To6Curriculum
 import com.kanapath.app.data.model.ChoiceCardOption
 import com.kanapath.app.data.model.CurriculumUnit
@@ -34,17 +35,21 @@ object JapaneseCurriculumRepository {
     val katakanaGrid: List<List<CharacterTileItem?>> = CharacterCatalog.katakanaGrid
     val starterKanjiGrid: List<List<CharacterTileItem?>> = CharacterCatalog.starterKanjiGrid
 
-    val units: List<CurriculumUnit> = listOf(
-        buildUnit1HiraganaAndGreetings(),
-        buildUnit2FoodAndDrink(),
-        buildUnit3Introductions()
-    ) + Unit4To6Curriculum.buildUnits()
+    val units: List<CurriculumUnit> by lazy {
+        listOf(
+            buildUnit1HiraganaAndGreetings(),
+            buildUnit2FoodAndDrink(),
+            buildUnit3Introductions()
+        ) + Unit4To6Curriculum.buildUnits() + CurriculumJsonLoader.getExtendedUnits()
+    }
 
-    val allLessons: List<Lesson> = units.flatMap { it.lessons }
+    val allLessons: List<Lesson> by lazy { units.flatMap { it.lessons } }
 
-    val allExercisesById: Map<String, Exercise> = allLessons
-        .flatMap { it.exercises }
-        .associateBy { it.id }
+    val allExercisesById: Map<String, Exercise> by lazy {
+        allLessons
+            .flatMap { it.exercises }
+            .associateBy { it.id }
+    }
 
     fun getLessonById(lessonId: String): Lesson? = allLessons.find { it.id == lessonId }
 
