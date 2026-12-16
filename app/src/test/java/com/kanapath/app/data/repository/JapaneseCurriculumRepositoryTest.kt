@@ -12,9 +12,9 @@ class JapaneseCurriculumRepositoryTest {
 
     @Test
     fun allLessonAndExerciseIdsAreUnique() {
-        assertEquals(12, JapaneseCurriculumRepository.units.size)
+        assertEquals(20, JapaneseCurriculumRepository.units.size)
         val lessons = JapaneseCurriculumRepository.allLessons
-        assertEquals(27, lessons.size)
+        assertEquals(43, lessons.size)
         val lessonIds = lessons.map { it.id }
         assertEquals("Lesson IDs must be unique", lessonIds.size, lessonIds.toSet().size)
 
