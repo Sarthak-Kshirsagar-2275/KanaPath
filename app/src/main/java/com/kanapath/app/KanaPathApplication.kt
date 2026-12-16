@@ -2,6 +2,7 @@ package com.kanapath.app
 
 import android.app.Application
 import com.kanapath.app.di.AppContainer
+import com.kanapath.app.domain.tracing.CharacterTemplates
 
 class KanaPathApplication : Application() {
     lateinit var appContainer: AppContainer
@@ -9,6 +10,7 @@ class KanaPathApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CharacterTemplates.initFromAssets(this)
         appContainer = AppContainer(this)
     }
 }
