@@ -1,8 +1,9 @@
 package com.kanapath.app.viewmodel
 
-import android.app.Application
+import android.content.ContentResolver
 import android.net.Uri
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.kanapath.app.audio.JapaneseAudioManager
 import com.kanapath.app.audio.TtsAvailability
@@ -10,6 +11,7 @@ import com.kanapath.app.data.local.ProgressDataStore
 import com.kanapath.app.data.model.CurriculumUnit
 import com.kanapath.app.data.model.UserProgress
 import com.kanapath.app.data.repository.JapaneseCurriculumRepository
+import com.kanapath.app.di.AppContainer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,10 +22,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class KanaPathViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val progressDataStore = ProgressDataStore(application.applicationContext)
-    val audioManager = JapaneseAudioManager(application.applicationContext)
+class KanaPathViewModel(
+    private val progressDataStore: ProgressDataStore,
+    val audioManager: JapaneseAudioManager
+) : ViewModel() {
 
     val units: List<CurriculumUnit> = JapaneseCurriculumRepository.units
     private val orderedLessonIds: List<String> = JapaneseCurriculumRepository.allLessons.map { it.id }
@@ -116,13 +118,13 @@ class KanaPathViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun exportProgress(uri: Uri) {
+    fun exportProgress(uri: Uri, contentResolver: ContentResolver) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val snapshot = progressDataStore.getSnapshot()
                     val json = snapshot.toJsonString()
-                    getApplication<Application>().contentResolver.openOutputStream(uri)?.use { out ->
+                    contentResolver.openOutputStream(uri)?.use { out ->
                         out.write(json.toByteArray(Charsets.UTF_8))
                         out.flush()
                     } ?: error("Could not open destination file")
@@ -136,11 +138,11 @@ class KanaPathViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun importProgress(uri: Uri) {
+    fun importProgress(uri: Uri, contentResolver: ContentResolver) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val raw = getApplication<Application>().contentResolver.openInputStream(uri)?.use { input ->
+                    val raw = contentResolver.openInputStream(uri)?.use { input ->
                         input.bufferedReader(Charsets.UTF_8).readText()
                     } ?: error("Could not open backup file")
                     val parsed = UserProgress.fromJsonString(raw).getOrThrow()
@@ -159,8 +161,13 @@ class KanaPathViewModel(application: Application) : AndroidViewModel(application
         _statusMessage.value = null
     }
 
-    override fun onCleared() {
-        super.onCleared()
-        audioManager.release()
+    class Factory(private val container: AppContainer) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return KanaPathViewModel(
+                progressDataStore = container.progressDataStore,
+                audioManager = container.audioManager
+            ) as T
+        }
     }
 }
