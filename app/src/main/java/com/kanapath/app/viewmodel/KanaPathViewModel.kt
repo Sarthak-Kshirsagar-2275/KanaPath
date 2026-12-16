@@ -105,6 +105,13 @@ class KanaPathViewModel(
         }
     }
 
+    fun setDailyXpGoal(goal: Int) {
+        viewModelScope.launch {
+            progressDataStore.setDailyXpGoal(goal)
+            _statusMessage.value = "Daily goal set to $goal XP."
+        }
+    }
+
     fun markOnboardingSeen() {
         viewModelScope.launch {
             progressDataStore.markOnboardingSeen()

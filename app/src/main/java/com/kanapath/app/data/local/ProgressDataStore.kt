@@ -171,6 +171,12 @@ class ProgressDataStore(private val context: Context) {
         }
     }
 
+    suspend fun setDailyXpGoal(goal: Int) {
+        context.progressDataStore.edit { prefs ->
+            prefs[Keys.DAILY_XP_GOAL] = goal.coerceIn(20, 200)
+        }
+    }
+
     suspend fun markOnboardingSeen() {
         context.progressDataStore.edit { prefs ->
             prefs[Keys.HAS_SEEN_ONBOARDING] = true

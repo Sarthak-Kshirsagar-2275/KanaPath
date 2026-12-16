@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -134,6 +136,7 @@ fun HomeScreen(
     audioManager: JapaneseAudioManager,
     onToggleTheme: () -> Unit,
     onToggleSound: () -> Unit,
+    onSetDailyXpGoal: (Int) -> Unit,
     onRefillHearts: () -> Unit,
     onResetProgress: () -> Unit,
     onExportProgress: () -> Unit,
@@ -147,6 +150,7 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     var guidebookUnit by remember { mutableStateOf<CurriculumUnit?>(null) }
     var menuExpanded by remember { mutableStateOf(false) }
+    var showGoalDialog by remember { mutableStateOf(false) }
     var showImportConfirm by remember { mutableStateOf(false) }
     var showResetConfirm by remember { mutableStateOf(false) }
 
@@ -242,6 +246,16 @@ fun HomeScreen(
                                     onToggleSound()
                                 }
                             )
+                            DropdownMenuItem(
+                                text = { Text("Daily XP Goal ($dailyXpGoal XP)") },
+                                leadingIcon = {
+                                    Icon(Icons.Rounded.Flag, contentDescription = null, tint = colors.accessibleBlueText)
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    showGoalDialog = true
+                                }
+                            )
                             HorizontalDivider(color = colors.cardBorder)
                             DropdownMenuItem(
                                 text = { Text("Export Progress") },
@@ -300,12 +314,16 @@ fun HomeScreen(
                 )
             }
 
-            // Winding Learning Path across all 3 Units
-            LazyColumn(
+            // Winding Learning Path across all Units (centered on tablets/landscape)
+            Box(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                contentAlignment = Alignment.TopCenter
             ) {
+                LazyColumn(
+                    modifier = Modifier.widthIn(max = 680.dp).fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                 var globalIndex = 0
                 units.forEach { unit ->
                     val unitDone = unit.lessons.count { it.id in completedLessonIds }
@@ -419,6 +437,7 @@ fun HomeScreen(
                     }
                 }
             }
+            }
         }
 
         SnackbarHost(
@@ -432,6 +451,55 @@ fun HomeScreen(
             unit = unit,
             audioManager = audioManager,
             onDismiss = { guidebookUnit = null }
+        )
+    }
+
+    if (showGoalDialog) {
+        val options = listOf(
+            20 to "Casual (20 XP / day)",
+            50 to "Regular (50 XP / day)",
+            100 to "Intense (100 XP / day)"
+        )
+        AlertDialog(
+            onDismissRequest = { showGoalDialog = false },
+            title = { Text("Daily XP Goal", fontWeight = FontWeight.ExtraBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    options.forEach { (goal, label) ->
+                        val selected = dailyXpGoal == goal
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) colors.selectedBackground else colors.recessedBackground)
+                                .border(
+                                    1.5.dp,
+                                    if (selected) PiplupBlue else colors.cardBorder,
+                                    RoundedCornerShape(12.dp)
+                                )
+                                .clickable {
+                                    onSetDailyXpGoal(goal)
+                                    showGoalDialog = false
+                                }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = if (selected) colors.accessibleBlueText else MaterialTheme.colorScheme.onSurface
+                            )
+                            if (selected) {
+                                Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.accessibleBlueText)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showGoalDialog = false }) { Text("Close") }
+            }
         )
     }
 
