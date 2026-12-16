@@ -721,6 +721,837 @@
           ]
         }
       ]
+    },
+    {
+      "id": 13,
+      "unitLabel": "Unit 13",
+      "title": "Dakuten & Combo Hiragana",
+      "jpSubtitle": "が・ざ・だ・ば・ぱ・きゃ",
+      "colorTheme": "blue",
+      "tips": [
+        {
+          "title": "Voicing marks (゛) and (゜)",
+          "explanation": "Adding ゛ (dakuten) voices K→G, S→Z, T→D, H→B. Adding ゜ (handakuten) turns H→P.",
+          "exampleJp": "がっこう・ぱん",
+          "exampleRomaji": "gakkou · pan",
+          "exampleEn": "School · Bread"
+        },
+        {
+          "title": "Combo sounds (ゃ・ゅ・ょ)",
+          "explanation": "A small ゃ, ゅ, or ょ blends with an -i kana into one syllable: き + ゃ = きゃ (kya).",
+          "exampleJp": "おちゃ・きょう",
+          "exampleRomaji": "ocha · kyou",
+          "exampleEn": "Green tea · Today"
+        }
+      ],
+      "phrases": [
+        { "japanese": "がっこう", "romaji": "gakkou", "english": "School" },
+        { "japanese": "おちゃ", "romaji": "ocha", "english": "Green tea" },
+        { "japanese": "きょう", "romaji": "kyou", "english": "Today" }
+      ],
+      "lessons": [
+        {
+          "id": "u13_l1",
+          "unitId": 13,
+          "orderIndex": 28,
+          "title": "Voiced Kana (゛ / ゜)",
+          "jpSubtitle": "が・じ・だ・ば・ぱ",
+          "iconType": "STAR",
+          "xpReward": 20,
+          "exercises": [
+            {
+              "type": "AudioFlashcard",
+              "id": "u13_l1_e1",
+              "prompt": "Meet Dakuten",
+              "japanese": "が・ざ・だ・ば",
+              "reading": "ga · za · da · ba",
+              "romaji": "ga · za · da · ba",
+              "meaning": "Two small dashes (゛) voice the consonant",
+              "audioText": "が、ざ、だ、ば",
+              "emoji": "🎵"
+            },
+            {
+              "type": "AudioFlashcard",
+              "id": "u13_l1_e2",
+              "prompt": "Meet Handakuten",
+              "japanese": "ぱ・ぴ・ぷ・ぺ・ぽ",
+              "reading": "pa · pi · pu · pe · po",
+              "romaji": "pa · pi · pu · pe · po",
+              "meaning": "A small circle (゜) turns H-sounds into P-sounds",
+              "audioText": "ぱ、ぴ、ぷ、ぺ、ぽ",
+              "emoji": "✨"
+            },
+            {
+              "type": "MultipleChoice",
+              "id": "u13_l1_e3",
+              "prompt": "Which character sounds like 'ga'?",
+              "targetDisplay": "ga",
+              "promptAudio": "が",
+              "hideOptionSubtext": true,
+              "options": [
+                { "id": "ka", "japanese": "か", "furigana": "か", "romaji": "ka", "emoji": "🔹" },
+                { "id": "ga", "japanese": "が", "furigana": "が", "romaji": "ga", "emoji": "🎵" },
+                { "id": "za", "japanese": "ざ", "furigana": "ざ", "romaji": "za", "emoji": "🔹" },
+                { "id": "ba", "japanese": "ば", "furigana": "ば", "romaji": "ba", "emoji": "🔹" }
+              ],
+              "correctId": "ga",
+              "solutionText": "が (ga)"
+            },
+            {
+              "type": "PairMatching",
+              "id": "u13_l1_e4",
+              "prompt": "Match the voiced sounds",
+              "pairs": [
+                { "id": "p_ga", "japanese": "が", "meaning": "ga" },
+                { "id": "p_ji", "japanese": "じ", "meaning": "ji" },
+                { "id": "p_da", "japanese": "だ", "meaning": "da" },
+                { "id": "p_pa", "japanese": "ぱ", "meaning": "pa" }
+              ],
+              "rightShuffledIds": ["p_da", "p_ga", "p_pa", "p_ji"]
+            }
+          ]
+        },
+        {
+          "id": "u13_l2",
+          "unitId": 13,
+          "orderIndex": 29,
+          "title": "Combo Sounds (ゃ・ゅ・ょ)",
+          "jpSubtitle": "きゃ・しゃ・ちゃ",
+          "iconType": "HEADPHONES",
+          "xpReward": 25,
+          "exercises": [
+            {
+              "type": "AudioFlashcard",
+              "id": "u13_l2_e1",
+              "prompt": "Meet Yōon combos",
+              "japanese": "きゃ・しゃ・ちゃ",
+              "reading": "kya · sha · cha",
+              "romaji": "kya · sha · cha",
+              "meaning": "Blend -i kana + small ゃ/ゅ/ょ into one beat",
+              "audioText": "きゃ、しゃ、ちゃ",
+              "emoji": "🌀"
+            },
+            {
+              "type": "WordBank",
+              "id": "u13_l2_e2",
+              "prompt": "Build the Japanese word",
+              "sourceText": "today",
+              "sourceSubtext": "kyou",
+              "audioText": "きょう",
+              "bankWords": [
+                { "id": "w_kyo", "text": "きょ", "romaji": "kyo", "speakText": "きょ" },
+                { "id": "w_u", "text": "う", "romaji": "u", "speakText": "う" },
+                { "id": "w_sha", "text": "しゃ", "romaji": "sha", "speakText": "しゃ" },
+                { "id": "w_cha", "text": "ちゃ", "romaji": "cha", "speakText": "ちゃ" }
+              ],
+              "correctOrderIds": ["w_kyo", "w_u"],
+              "solutionText": "きょう (kyou · today)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "unitLabel": "Unit 14",
+      "title": "Full Katakana & Combos",
+      "jpSubtitle": "サ〜ン・ガ〜パ・キャ",
+      "colorTheme": "cobalt",
+      "tips": [
+        {
+          "title": "Katakana uses the same ゛ and ゜ marks",
+          "explanation": "Just like Hiragana, カ→ガ (ga), ハ→バ (ba) / パ (pa), and キャ (kya) / シャ (sha).",
+          "exampleJp": "バッグ・パソコン",
+          "exampleRomaji": "baggu · pasokon",
+          "exampleEn": "Bag · PC"
+        }
+      ],
+      "phrases": [
+        { "japanese": "バス", "romaji": "basu", "english": "Bus" },
+        { "japanese": "ホテル", "romaji": "hoteru", "english": "Hotel" },
+        { "japanese": "タクシー", "romaji": "takushii", "english": "Taxi" }
+      ],
+      "lessons": [
+        {
+          "id": "u14_l1",
+          "unitId": 14,
+          "orderIndex": 30,
+          "title": "Katakana S–N",
+          "jpSubtitle": "サ・タ・ナ・ハ・ラ・ン",
+          "iconType": "BOOK",
+          "xpReward": 20,
+          "exercises": [
+            {
+              "type": "AudioFlashcard",
+              "id": "u14_l1_e1",
+              "prompt": "Useful travel Katakana",
+              "japanese": "ホテル・タクシー",
+              "reading": "ほてる · たくしー",
+              "romaji": "hoteru · takushii",
+              "meaning": "Hotel · Taxi",
+              "audioText": "ほてる、たくしー",
+              "emoji": "🗺️"
+            },
+            {
+              "type": "PairMatching",
+              "id": "u14_l1_e2",
+              "prompt": "Match the Katakana words",
+              "pairs": [
+                { "id": "p_bus", "japanese": "バス", "meaning": "Bus" },
+                { "id": "p_hotel", "japanese": "ホテル", "meaning": "Hotel" },
+                { "id": "p_taxi", "japanese": "タクシー", "meaning": "Taxi" },
+                { "id": "p_camera", "japanese": "カメラ", "meaning": "Camera" }
+              ],
+              "rightShuffledIds": ["p_camera", "p_bus", "p_taxi", "p_hotel"]
+            }
+          ]
+        },
+        {
+          "id": "u14_l2",
+          "unitId": 14,
+          "orderIndex": 31,
+          "title": "Katakana Dakuten",
+          "jpSubtitle": "ガ・ザ・ダ・バ・パ",
+          "iconType": "STAR",
+          "xpReward": 25,
+          "exercises": [
+            {
+              "type": "AudioFlashcard",
+              "id": "u14_l2_e1",
+              "prompt": "Katakana voiced words",
+              "japanese": "バス・ピザ・ジュース",
+              "reading": "ばす · ぴざ · じゅーす",
+              "romaji": "basu · piza · juusu",
+              "meaning": "Bus · Pizza · Juice",
+              "audioText": "ばす、ぴざ、じゅーす",
+              "emoji": "🍽️"
+            },
+            {
+              "type": "WordBank",
+              "id": "u14_l2_e2",
+              "prompt": "Translate to Japanese",
+              "sourceText": "Juice, please.",
+              "audioText": "じゅーす を ください",
+              "bankWords": [
+                { "id": "w_kudasai", "text": "ください", "romaji": "kudasai", "speakText": "ください" },
+                { "id": "w_juice", "text": "ジュース", "romaji": "juusu", "speakText": "じゅーす" },
+                { "id": "w_o", "text": "を", "romaji": "o", "speakText": "を" },
+                { "id": "w_pizza", "text": "ピザ", "romaji": "piza", "speakText": "ぴざ" }
+              ],
+              "correctOrderIds": ["w_juice", "w_o", "w_kudasai"],
+              "solutionText": "ジュース を ください"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "unitLabel": "Unit 15",
+      "title": "Particles & Na-Adjectives",
+      "jpSubtitle": "が・で・も・すき・げんき",
+      "colorTheme": "glacier",
+      "tips": [
+        {
+          "title": "Expressing likes with が すき です",
+          "explanation": "Use が (ga) before すき (like) to say what you like: 寿司 が すき です (I like sushi).",
+          "exampleJp": "日本 が すき です。",
+          "exampleRomaji": "Nihon ga suki desu.",
+          "exampleEn": "I like Japan."
+        }
+      ],
+      "phrases": [
+        { "japanese": "元気 です", "romaji": "genki desu", "english": "I am well / energetic" },
+        { "japanese": "すき です", "romaji": "suki desu", "english": "I like it" }
+      ],
+      "lessons": [
+        {
+          "id": "u15_l1",
+          "unitId": 15,
+          "orderIndex": 32,
+          "title": "Likes & Particle が",
+          "jpSubtitle": "すき・が・も",
+          "iconType": "STAR",
+          "xpReward": 20,
+          "exercises": [
+            {
+              "type": "GrammarTip",
+              "id": "u15_l1_e1",
+              "prompt": "Grammar tip",
+              "headline": "Use が with すき (like)",
+              "explanation": "In Japanese, 'like' is an adjective (すき), so the thing you like takes the particle が (ga).",
+              "highlightSymbol": "〜が すき",
+              "exampleJp": "お茶 が すき です。",
+              "exampleRomaji": "Ocha ga suki desu.",
+              "exampleEn": "I like green tea."
+            },
+            {
+              "type": "WordBank",
+              "id": "u15_l1_e2",
+              "prompt": "Translate to Japanese",
+              "sourceText": "I like sushi.",
+              "audioText": "すし が すき です",
+              "bankWords": [
+                { "id": "w_suki", "text": "すき", "romaji": "suki", "speakText": "すき" },
+                { "id": "w_sushi", "text": "寿司", "romaji": "sushi", "speakText": "すし" },
+                { "id": "w_ga", "text": "が", "romaji": "ga", "speakText": "が" },
+                { "id": "w_desu", "text": "です", "romaji": "desu", "speakText": "です" }
+              ],
+              "correctOrderIds": ["w_sushi", "w_ga", "w_suki", "w_desu"],
+              "solutionText": "寿司 が すき です"
+            }
+          ]
+        },
+        {
+          "id": "u15_l2",
+          "unitId": 15,
+          "orderIndex": 33,
+          "title": "Action Location (で)",
+          "jpSubtitle": "学校 で・うち で",
+          "iconType": "PERSON",
+          "xpReward": 25,
+          "exercises": [
+            {
+              "type": "GrammarTip",
+              "id": "u15_l2_e1",
+              "prompt": "Grammar tip",
+              "headline": "Use で where an action happens",
+              "explanation": "Use に for destinations (go to), and で (de) for the place where an action takes place (eat at).",
+              "highlightSymbol": "場所 で",
+              "exampleJp": "うち で 食べます。",
+              "exampleRomaji": "Uchi de tabemasu.",
+              "exampleEn": "I eat at home."
+            },
+            {
+              "type": "WordBank",
+              "id": "u15_l2_e2",
+              "prompt": "Translate to Japanese",
+              "sourceText": "I eat at home.",
+              "audioText": "うち で たべます",
+              "bankWords": [
+                { "id": "w_tabemasu", "text": "食べます", "romaji": "tabemasu", "speakText": "たべます" },
+                { "id": "w_uchi", "text": "うち", "romaji": "uchi", "speakText": "うち" },
+                { "id": "w_de", "text": "で", "romaji": "de", "speakText": "で" },
+                { "id": "w_ni", "text": "に", "romaji": "ni", "speakText": "に" }
+              ],
+              "correctOrderIds": ["w_uchi", "w_de", "w_tabemasu"],
+              "solutionText": "うち で 食べます"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "unitLabel": "Unit 16",
+      "title": "Counters & From / Until",
+      "jpSubtitle": "ひとつ・ふたつ・から・まで",
+      "colorTheme": "blue",
+      "tips": [
+        {
+          "title": "から (from) and まで (until)",
+          "explanation": "Pair から and まで for times or places: 九時 から 五時 まで (from 9 to 5).",
+          "exampleJp": "九時 から 五時 まで です。",
+          "exampleRomaji": "Kuji kara goji made desu.",
+          "exampleEn": "It is from 9 to 5."
+        }
+      ],
+      "phrases": [
+        { "japanese": "ひとつ ください", "romaji": "hitotsu kudasai", "english": "One, please" },
+        { "japanese": "ふたつ ください", "romaji": "futatsu kudasai", "english": "Two, please" }
+      ],
+      "lessons": [
+        {
+          "id": "u16_l1",
+          "unitId": 16,
+          "orderIndex": 34,
+          "title": "General Counters",
+          "jpSubtitle": "ひとつ・ふたつ・みっつ",
+          "iconType": "RESTAURANT",
+          "xpReward": 20,
+          "exercises": [
+            {
+              "type": "AudioFlashcard",
+              "id": "u16_l1_e1",
+              "prompt": "Counting objects",
+              "japanese": "ひとつ・ふたつ・みっつ",
+              "reading": "hitotsu · futatsu · mittsu",
+              "romaji": "hitotsu · futatsu · mittsu",
+              "meaning": "1 item · 2 items · 3 items",
+              "audioText": "ひとつ、ふたつ、みっつ",
+              "emoji": "🔢"
+            },
+            {
+              "type": "PairMatching",
+              "id": "u16_l1_e2",
+              "prompt": "Match the item counters",
+              "pairs": [
+                { "id": "p_1", "japanese": "ひとつ", "meaning": "1 item" },
+                { "id": "p_2", "japanese": "ふたつ", "meaning": "2 items" },
+                { "id": "p_3", "japanese": "みっつ", "meaning": "3 items" },
+                { "id": "p_yen", "japanese": "百円", "meaning": "100 yen" }
+              ],
+              "rightShuffledIds": ["p_3", "p_1", "p_yen", "p_2"]
+            }
+          ]
+        },
+        {
+          "id": "u16_l2",
+          "unitId": 16,
+          "orderIndex": 35,
+          "title": "From & Until (から/まで)",
+          "jpSubtitle": "九時 から 五時 まで",
+          "iconType": "BOOK",
+          "xpReward": 25,
+          "exercises": [
+            {
+              "type": "CharacterTracing",
+              "id": "u16_l2_e1",
+              "prompt": "Trace '時' (Time / Hour)",
+              "character": "時",
+              "romaji": "ji / toki",
+              "strokes": 10,
+              "strokeHint": "1–4. Sun (日) on left → 5–10. Temple (寺) on right"
+            },
+            {
+              "type": "WordBank",
+              "id": "u16_l2_e2",
+              "prompt": "Translate to Japanese",
+              "sourceText": "From 9 to 5.",
+              "audioText": "くじ から ごじ まで",
+              "bankWords": [
+                { "id": "w_made", "text": "まで", "romaji": "made", "speakText": "まで" },
+                { "id": "w_9", "text": "九時", "romaji": "kuji", "speakText": "くじ" },
+                { "id": "w_kara", "text": "から", "romaji": "kara", "speakText": "から" },
+                { "id": "w_5", "text": "五時", "romaji": "goji", "speakText": "ごじ" }
+              ],
+              "correctOrderIds": ["w_9", "w_kara", "w_5", "w_made"],
+              "solutionText": "九時 から 五時 まで"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "unitLabel": "Unit 17",
+      "title": "Te-Form Requests",
+      "jpSubtitle": "見て ください・食べて ください",
+      "colorTheme": "cobalt",
+      "tips": [
+        {
+          "title": "Polite requests with 〜て ください",
+          "explanation": "Attach ください after a verb's 〜て form to ask someone politely: 見て ください (Please look).",
+          "exampleJp": "これ を 見て ください。",
+          "exampleRomaji": "Kore o mite kudasai.",
+          "exampleEn": "Please look at this."
+        }
+      ],
+      "phrases": [
+        { "japanese": "見て ください", "romaji": "mite kudasai", "english": "Please look" },
+        { "japanese": "聞いて ください", "romaji": "kiite kudasai", "english": "Please listen" }
+      ],
+      "lessons": [
+        {
+          "id": "u17_l1",
+          "unitId": 17,
+          "orderIndex": 36,
+          "title": "Please Look & Eat",
+          "jpSubtitle": "見て・食べて",
+          "iconType": "HEADPHONES",
+          "xpReward": 25,
+          "exercises": [
+            {
+              "type": "AudioFlashcard",
+              "id": "u17_l1_e1",
+              "prompt": "Te-form verbs",
+              "japanese": "見て・食べて",
+              "reading": "みて · たべて",
+              "romaji": "mite · tabete",
+              "meaning": "Look (te) · Eat (te)",
+              "audioText": "みて、たべて",
+              "emoji": "🙏"
+            },
+            {
+              "type": "CharacterTracing",
+              "id": "u17_l1_e2",
+              "prompt": "Trace '見' (See)",
+              "character": "見",
+              "romaji": "miru",
+              "strokes": 7,
+              "strokeHint": "1–5. Eye (目) → 6–7. Two legs underneath"
+            },
+            {
+              "type": "WordBank",
+              "id": "u17_l1_e3",
+              "prompt": "Translate to Japanese",
+              "sourceText": "Please look at this.",
+              "audioText": "これ を みて ください",
+              "bankWords": [
+                { "id": "w_kudasai", "text": "ください", "romaji": "kudasai", "speakText": "ください" },
+                { "id": "w_mite", "text": "見て", "romaji": "mite", "speakText": "みて" },
+                { "id": "w_kore", "text": "これ", "romaji": "kore", "speakText": "これ" },
+                { "id": "w_o", "text": "を", "romaji": "o", "speakText": "を" }
+              ],
+              "correctOrderIds": ["w_kore", "w_o", "w_mite", "w_kudasai"],
+              "solutionText": "これ を 見て ください"
+            }
+          ]
+        },
+        {
+          "id": "u17_l2",
+          "unitId": 17,
+          "orderIndex": 37,
+          "title": "Please Wait & Listen",
+          "jpSubtitle": "待って・聞いて",
+          "iconType": "STAR",
+          "xpReward": 25,
+          "exercises": [
+            {
+              "type": "AudioFlashcard",
+              "id": "u17_l2_e1",
+              "prompt": "Everyday requests",
+              "japanese": "ちょっと 待って ください。",
+              "reading": "ちょっと まって ください",
+              "romaji": "Chotto matte kudasai.",
+              "meaning": "Please wait a moment.",
+              "audioText": "ちょっと まって ください",
+              "emoji": "🚶"
+            },
+            {
+              "type": "PairMatching",
+              "id": "u17_l2_e2",
+              "prompt": "Match the polite requests",
+              "pairs": [
+                { "id": "p_look", "japanese": "見て ください", "meaning": "Please look" },
+                { "id": "p_eat", "japanese": "食べて ください", "meaning": "Please eat" },
+                { "id": "p_wait", "japanese": "待って ください", "meaning": "Please wait" },
+                { "id": "p_listen", "japanese": "聞いて ください", "meaning": "Please listen" }
+              ],
+              "rightShuffledIds": ["p_wait", "p_look", "p_listen", "p_eat"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "unitLabel": "Unit 18",
+      "title": "Ongoing & Wants",
+      "jpSubtitle": "〜て います・〜たい です",
+      "colorTheme": "glacier",
+      "tips": [
+        {
+          "title": "Saying what you want: 〜たい です",
+          "explanation": "Replace 〜ます with 〜たい です to say 'I want to ...': 食べます → 食べたい です (I want to eat).",
+          "exampleJp": "日本 に 行きたい です。",
+          "exampleRomaji": "Nihon ni ikitai desu.",
+          "exampleEn": "I want to go to Japan."
+        }
+      ],
+      "phrases": [
+        { "japanese": "食べたい です", "romaji": "tabetai desu", "english": "I want to eat" },
+        { "japanese": "飲んでいます", "romaji": "nonde imasu", "english": "I am drinking" }
+      ],
+      "lessons": [
+        {
+          "id": "u18_l1",
+          "unitId": 18,
+          "orderIndex": 38,
+          "title": "Right Now (〜て います)",
+          "jpSubtitle": "食べて います",
+          "iconType": "RESTAURANT",
+          "xpReward": 25,
+          "exercises": [
+            {
+              "type": "GrammarTip",
+              "id": "u18_l1_e1",
+              "prompt": "Grammar tip",
+              "headline": "Use 〜て います for actions in progress",
+              "explanation": "Combine a 〜て verb with います (imasu) to describe what someone is doing right now.",
+              "highlightSymbol": "〜て います",
+              "exampleJp": "今 ご飯 を 食べて います。",
+              "exampleRomaji": "Ima gohan o tabete imasu.",
+              "exampleEn": "I am eating rice now."
+            },
+            {
+              "type": "WordBank",
+              "id": "u18_l1_e2",
+              "prompt": "Translate to Japanese",
+              "sourceText": "I am eating sushi.",
+              "audioText": "すし を たべて います",
+              "bankWords": [
+                { "id": "w_imasu", "text": "います", "romaji": "imasu", "speakText": "います" },
+                { "id": "w_tabete", "text": "食べて", "romaji": "tabete", "speakText": "たべて" },
+                { "id": "w_sushi", "text": "寿司", "romaji": "sushi", "speakText": "すし" },
+                { "id": "w_o", "text": "を", "romaji": "o", "speakText": "を" }
+              ],
+              "correctOrderIds": ["w_sushi", "w_o", "w_tabete", "w_imasu"],
+              "solutionText": "寿司 を 食べて います"
+            }
+          ]
+        },
+        {
+          "id": "u18_l2",
+          "unitId": 18,
+          "orderIndex": 39,
+          "title": "Wants (〜たい です)",
+          "jpSubtitle": "行きたい・食べたい",
+          "iconType": "STAR",
+          "xpReward": 25,
+          "exercises": [
+            {
+              "type": "AudioFlashcard",
+              "id": "u18_l2_e1",
+              "prompt": "Expressing desires",
+              "japanese": "行きたい です",
+              "reading": "いきたい です",
+              "romaji": "ikitai desu",
+              "meaning": "I want to go",
+              "audioText": "いきたい です",
+              "emoji": "🇯🇵"
+            },
+            {
+              "type": "WordBank",
+              "id": "u18_l2_e2",
+              "prompt": "Translate to Japanese",
+              "sourceText": "I want to go to Japan.",
+              "audioText": "にほん に いきたい です",
+              "bankWords": [
+                { "id": "w_desu", "text": "です", "romaji": "desu", "speakText": "です" },
+                { "id": "w_ikitai", "text": "行きたい", "romaji": "ikitai", "speakText": "いきたい" },
+                { "id": "w_ni", "text": "に", "romaji": "ni", "speakText": "に" },
+                { "id": "w_nihon", "text": "日本", "romaji": "Nihon", "speakText": "にほん" }
+              ],
+              "correctOrderIds": ["w_nihon", "w_ni", "w_ikitai", "w_desu"],
+              "solutionText": "日本 に 行きたい です"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "unitLabel": "Unit 19",
+      "title": "Everyday Dialogues",
+      "jpSubtitle": "カフェ と 駅 の かいわ",
+      "colorTheme": "blue",
+      "tips": [
+        {
+          "title": "Reading real conversations",
+          "explanation": "Tap any speaker bubble to hear natural Japanese pronunciation, then answer the comprehension question.",
+          "exampleJp": "すみません、これ は いくら です か。",
+          "exampleRomaji": "Sumimasen, kore wa ikura desu ka.",
+          "exampleEn": "Excuse me, how much is this?"
+        }
+      ],
+      "phrases": [
+        { "japanese": "ぜんぶ で 五百円 です", "romaji": "zenbu de gohyakuen desu", "english": "It is 500 yen in total" }
+      ],
+      "lessons": [
+        {
+          "id": "u19_l1",
+          "unitId": 19,
+          "orderIndex": 40,
+          "title": "At the Café",
+          "jpSubtitle": "コーヒー と パン",
+          "iconType": "RESTAURANT",
+          "xpReward": 30,
+          "exercises": [
+            {
+              "type": "DialogueReading",
+              "id": "u19_l1_e1",
+              "prompt": "Read the café dialogue",
+              "title": "Ordering at a Café",
+              "lines": [
+                {
+                  "speaker": "Ken",
+                  "japanese": "すみません、コーヒー を ひとつ ください。",
+                  "reading": "すみません、コーヒー を ひとつ ください。",
+                  "romaji": "Sumimasen, koohii o hitotsu kudasai.",
+                  "english": "Excuse me, one coffee please."
+                },
+                {
+                  "speaker": "Staff",
+                  "japanese": "はい、五百円 です。",
+                  "reading": "はい、ごひゃくえん です。",
+                  "romaji": "Hai, gohyakuen desu.",
+                  "english": "Yes, that is 500 yen."
+                },
+                {
+                  "speaker": "Ken",
+                  "japanese": "ありがとう ございます。",
+                  "reading": "ありがとう ございます。",
+                  "romaji": "Arigatou gozaimasu.",
+                  "english": "Thank you very much."
+                }
+              ],
+              "question": "How much did Ken pay for the coffee?",
+              "options": [
+                { "id": "500", "japanese": "500 yen", "furigana": "ごひゃくえん", "romaji": "五百円", "emoji": "💴" },
+                { "id": "100", "japanese": "100 yen", "furigana": "ひゃくえん", "romaji": "百円", "emoji": "💴" },
+                { "id": "300", "japanese": "300 yen", "furigana": "さんびゃくえん", "romaji": "三百円", "emoji": "💴" }
+              ],
+              "correctId": "500",
+              "solutionText": "五百円 (500 yen)"
+            }
+          ]
+        },
+        {
+          "id": "u19_l2",
+          "unitId": 19,
+          "orderIndex": 41,
+          "title": "Finding the Station",
+          "jpSubtitle": "駅 は どこ です か",
+          "iconType": "PERSON",
+          "xpReward": 30,
+          "exercises": [
+            {
+              "type": "DialogueReading",
+              "id": "u19_l2_e1",
+              "prompt": "Read the street dialogue",
+              "title": "Asking for Directions",
+              "lines": [
+                {
+                  "speaker": "Mina",
+                  "japanese": "すみません、駅 は どこ です か。",
+                  "reading": "すみません、えき は どこ です か。",
+                  "romaji": "Sumimasen, eki wa doko desu ka.",
+                  "english": "Excuse me, where is the station?"
+                },
+                {
+                  "speaker": "Local",
+                  "japanese": "駅 は あそこ です。学校 の 前 です。",
+                  "reading": "えき は あそこ です。がっこう の まえ です。",
+                  "romaji": "Eki wa asoko desu. Gakkou no mae desu.",
+                  "english": "The station is over there. In front of the school."
+                }
+              ],
+              "question": "Where is the station located?",
+              "options": [
+                { "id": "school", "japanese": "In front of the school", "furigana": "がっこう の まえ", "romaji": "学校 の 前", "emoji": "📍" },
+                { "id": "home", "japanese": "Behind the café", "furigana": "カフェ の うしろ", "romaji": "カフェ の 後ろ", "emoji": "🗺️" },
+                { "id": "river", "japanese": "Inside the mountain", "furigana": "やま の なか", "romaji": "山 の 中", "emoji": "⛰️" }
+              ],
+              "correctId": "school",
+              "solutionText": "学校 の 前 (In front of the school)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "unitLabel": "Unit 20",
+      "title": "N5 Kanji & Final Capstone",
+      "jpSubtitle": "今・行・来・友・名・前",
+      "colorTheme": "cobalt",
+      "tips": [
+        {
+          "title": "Congratulations on reaching Unit 20!",
+          "explanation": "Keep using Spaced Repetition in Practice to lock in all 20 units and 138 KanjiVG characters.",
+          "exampleJp": "よく できました！",
+          "exampleRomaji": "Yoku dekimashita!",
+          "exampleEn": "Well done!"
+        }
+      ],
+      "phrases": [
+        { "japanese": "ともだち", "romaji": "tomodachi", "english": "Friend" },
+        { "japanese": "なまえ", "romaji": "namae", "english": "Name" }
+      ],
+      "lessons": [
+        {
+          "id": "u20_l1",
+          "unitId": 20,
+          "orderIndex": 42,
+          "title": "Core N5 Kanji",
+          "jpSubtitle": "今・行・来・友",
+          "iconType": "BOOK",
+          "xpReward": 30,
+          "exercises": [
+            {
+              "type": "CharacterTracing",
+              "id": "u20_l1_e1",
+              "prompt": "Trace '友' (Friend)",
+              "character": "友",
+              "romaji": "tomo",
+              "strokes": 4,
+              "strokeHint": "1. Top bar → 2. Left sweep → 3. Curve right → 4. Cross leg"
+            },
+            {
+              "type": "CharacterTracing",
+              "id": "u20_l1_e2",
+              "prompt": "Trace '行' (Go)",
+              "character": "行",
+              "romaji": "iku",
+              "strokes": 6,
+              "strokeHint": "1–3. Left step radical → 4–6. Right bars and hook"
+            },
+            {
+              "type": "PairMatching",
+              "id": "u20_l1_e3",
+              "prompt": "Match the N5 Kanji",
+              "pairs": [
+                { "id": "p_ima", "japanese": "今", "meaning": "Now" },
+                { "id": "p_iku", "japanese": "行", "meaning": "Go" },
+                { "id": "p_kuru", "japanese": "来", "meaning": "Come" },
+                { "id": "p_tomo", "japanese": "友", "meaning": "Friend" }
+              ],
+              "rightShuffledIds": ["p_kuru", "p_ima", "p_tomo", "p_iku"]
+            }
+          ]
+        },
+        {
+          "id": "u20_l2",
+          "unitId": 20,
+          "orderIndex": 43,
+          "title": "JLPT N5 Final Capstone",
+          "jpSubtitle": "卒業おめでとう！",
+          "iconType": "TROPHY",
+          "xpReward": 50,
+          "exercises": [
+            {
+              "type": "DialogueReading",
+              "id": "u20_l2_e1",
+              "prompt": "Read the final dialogue",
+              "title": "Making Plans with a Friend",
+              "lines": [
+                {
+                  "speaker": "Yuki",
+                  "japanese": "今日、友だち と 東京 に 行きます。",
+                  "reading": "きょう、ともだち と とうきょう に いきます。",
+                  "romaji": "Kyou, tomodachi to Toukyou ni ikimasu.",
+                  "english": "Today, I am going to Tokyo with my friend."
+                },
+                {
+                  "speaker": "Ken",
+                  "japanese": "いい です ね！おいしい 寿司 を 食べて ください。",
+                  "reading": "いい です ね！おいしい すし を たべて ください。",
+                  "romaji": "Ii desu ne! Oishii sushi o tabete kudasai.",
+                  "english": "Sounds great! Please eat delicious sushi."
+                }
+              ],
+              "question": "Who is Yuki going to Tokyo with?",
+              "options": [
+                { "id": "friend", "japanese": "A friend", "furigana": "ともだち", "romaji": "友だち", "emoji": "🙋" },
+                { "id": "teacher", "japanese": "A teacher", "furigana": "せんせい", "romaji": "先生", "emoji": "👩‍🏫" },
+                { "id": "alone", "japanese": "Alone", "furigana": "ひとり で", "romaji": "一人で", "emoji": "🚶" }
+              ],
+              "correctId": "friend",
+              "solutionText": "友だち (A friend)"
+            },
+            {
+              "type": "CharacterTracing",
+              "id": "u20_l2_e2",
+              "prompt": "Trace '名' (Name)",
+              "character": "名",
+              "romaji": "na",
+              "strokes": 6,
+              "strokeHint": "1–3. Evening (夕) → 4–6. Mouth (口)"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
