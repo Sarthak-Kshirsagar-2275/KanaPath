@@ -251,6 +251,7 @@ fun CharactersScreen(
 
     tracingItem?.let { item ->
         var drawnCount by remember(item.glyph) { mutableIntStateOf(0) }
+        var isTracingValid by remember(item.glyph) { mutableStateOf(false) }
         val remaining = (item.strokes - drawnCount).coerceAtLeast(0)
 
         Dialog(
@@ -307,19 +308,21 @@ fun CharactersScreen(
                     character = item.glyph,
                     targetStrokes = item.strokes,
                     strokeHint = item.strokeHint,
-                    onStrokesChanged = { drawnCount = it }
+                    onStrokesChanged = { drawnCount = it },
+                    onValidationChanged = { isTracingValid = it.isValid }
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
 
                 val buttonLabel = when {
-                    remaining == 0 -> "Done (+25% Mastery)"
+                    remaining == 0 && isTracingValid -> "Done (+25% Mastery)"
+                    remaining == 0 -> "Trace Inside Guide"
                     remaining == 1 -> "Draw 1 More Stroke"
                     else -> "Draw $remaining More Strokes"
                 }
                 DuoButton(
                     text = buttonLabel,
-                    enabled = remaining == 0,
+                    enabled = remaining == 0 && isTracingValid,
                     onClick = {
                         audioManager.playCorrect()
                         onBoostMastery(item.glyph)

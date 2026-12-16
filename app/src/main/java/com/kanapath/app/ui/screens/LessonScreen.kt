@@ -377,7 +377,12 @@ fun LessonScreen(
                             targetStrokes = exercise.strokes,
                             strokeHint = exercise.strokeHint,
                             enabled = uiState.feedback == null,
-                            onStrokesChanged = lessonViewModel::updateTracedStrokes
+                            onStrokesChanged = { count ->
+                                lessonViewModel.updateTracedStrokes(count, uiState.isTracingValid)
+                            },
+                            onValidationChanged = { result ->
+                                lessonViewModel.updateTracedStrokes(uiState.tracedStrokes, result.isValid)
+                            }
                         )
                     }
                 }

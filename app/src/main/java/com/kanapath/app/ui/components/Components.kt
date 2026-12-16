@@ -1,8 +1,10 @@
 package com.kanapath.app.ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -56,15 +58,20 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kanapath.app.audio.TtsAvailability
+import com.kanapath.app.domain.tracing.NormalizedPoint
+import com.kanapath.app.domain.tracing.StrokeValidationResult
+import com.kanapath.app.domain.tracing.StrokeValidator
 import com.kanapath.app.ui.theme.BeakGold
 import com.kanapath.app.ui.theme.CardinalRed
 import com.kanapath.app.ui.theme.LocalPenguinColors
@@ -289,13 +296,48 @@ fun TracingCanvasPad(
     strokeHint: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    onStrokesChanged: (Int) -> Unit = {}
+    onStrokesChanged: (Int) -> Unit = {},
+    onValidationChanged: (StrokeValidationResult) -> Unit = {}
 ) {
     val colors = LocalPenguinColors.current
     val haptic = LocalHapticFeedback.current
     val completedStrokes = remember(character) { mutableStateListOf<List<Offset>>() }
     var currentStroke by remember(character) { mutableStateOf<List<Offset>>(emptyList()) }
     var showGuide by remember(character) { mutableStateOf(true) }
+    var canvasSize by remember(character) { mutableStateOf(IntSize.Zero) }
+    var isPreviewPlaying by remember(character) { mutableStateOf(false) }
+    val previewProgress = remember(character) { Animatable(0f) }
+
+    val validationResult = remember(completedStrokes.size, canvasSize, targetStrokes) {
+        if (canvasSize.width <= 0 || canvasSize.height <= 0) {
+            StrokeValidationResult(false)
+        } else {
+            val normalized = completedStrokes.map { stroke ->
+                stroke.map { pt ->
+                    NormalizedPoint(
+                        x = (pt.x / canvasSize.width.toFloat()).coerceIn(0f, 1f),
+                        y = (pt.y / canvasSize.height.toFloat()).coerceIn(0f, 1f)
+                    )
+                }
+            }
+            StrokeValidator.validate(normalized, targetStrokes)
+        }
+    }
+
+    LaunchedEffect(validationResult) {
+        onValidationChanged(validationResult)
+    }
+
+    LaunchedEffect(isPreviewPlaying, character, targetStrokes) {
+        if (isPreviewPlaying) {
+            previewProgress.snapTo(0f)
+            previewProgress.animateTo(
+                targetValue = targetStrokes.toFloat(),
+                animationSpec = tween(durationMillis = (targetStrokes * 700).coerceIn(800, 3500))
+            )
+            isPreviewPlaying = false
+        }
+    }
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -313,7 +355,7 @@ fun TracingCanvasPad(
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            val strokesDone = completedStrokes.size >= targetStrokes
+            val strokesDone = validationResult.isValid
             Text(
                 text = "${completedStrokes.size}/$targetStrokes strokes",
                 style = MaterialTheme.typography.bodyMedium,
@@ -329,17 +371,19 @@ fun TracingCanvasPad(
                 .widthIn(max = 280.dp)
                 .fillMaxWidth()
                 .aspectRatio(1f)
+                .onSizeChanged { canvasSize = it }
                 .clip(RoundedCornerShape(24.dp))
                 .background(colors.recessedBackground)
                 .border(
                     width = 2.dp,
-                    color = if (completedStrokes.size >= targetStrokes) BeakGold else colors.cardBorder,
+                    color = if (validationResult.isValid) BeakGold else colors.cardBorder,
                     shape = RoundedCornerShape(24.dp)
                 )
                 .pointerInput(character, enabled) {
                     if (!enabled) return@pointerInput
                     detectDragGestures(
                         onDragStart = { startOffset ->
+                            isPreviewPlaying = false
                             currentStroke = listOf(startOffset)
                         },
                         onDrag = { change, _ ->
@@ -416,7 +460,40 @@ fun TracingCanvasPad(
                     drawPointsPath(pts, inkColor)
                 }
                 drawPointsPath(currentStroke, PiplupBlue)
+
+                if (isPreviewPlaying && targetStrokes > 0) {
+                    val strokeIdx = previewProgress.value.toInt().coerceIn(0, targetStrokes - 1)
+                    val t = (previewProgress.value - strokeIdx).coerceIn(0f, 1f)
+                    val yFrac = (0.28f + (strokeIdx.toFloat() / targetStrokes.toFloat()) * 0.44f).coerceIn(0.24f, 0.76f)
+                    val startX = size.width * 0.26f
+                    val endX = size.width * 0.74f
+                    val curX = startX + (endX - startX) * t
+                    val curY = size.height * yFrac
+
+                    drawLine(
+                        color = BeakGold.copy(alpha = 0.55f),
+                        start = Offset(startX, curY),
+                        end = Offset(curX, curY),
+                        strokeWidth = 10f,
+                        cap = StrokeCap.Round
+                    )
+                    drawCircle(
+                        color = BeakGold,
+                        radius = 12f,
+                        center = Offset(curX, curY)
+                    )
+                }
             }
+        }
+
+        if (completedStrokes.isNotEmpty() && !validationResult.isValid && validationResult.feedbackMessage != null) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = validationResult.feedbackMessage,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.accessibleRedText,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -426,21 +503,37 @@ fun TracingCanvasPad(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             val canEditStrokes = enabled && completedStrokes.isNotEmpty()
-            DuoCard3D(
-                onClick = { showGuide = !showGuide },
-                lipHeight = 3.dp,
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
-            ) {
-                Text(
-                    text = if (showGuide) "Hide Guide" else "Show Guide",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.accessibleBlueText
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                DuoCard3D(
+                    onClick = { showGuide = !showGuide },
+                    lipHeight = 3.dp,
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        text = if (showGuide) "Hide" else "Guide",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.accessibleBlueText
+                    )
+                }
+
+                DuoCard3D(
+                    onClick = { isPreviewPlaying = !isPreviewPlaying },
+                    lipHeight = 3.dp,
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        text = if (isPreviewPlaying) "Stop" else "Order",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.accessibleGoldText
+                    )
+                }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 DuoCard3D(
                     onClick = {
                         if (completedStrokes.isNotEmpty()) {
@@ -452,7 +545,7 @@ fun TracingCanvasPad(
                     containerColor = if (canEditStrokes) colors.cardBackground else colors.recessedBackground,
                     lipHeight = 3.dp,
                     shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                 ) {
                     Text(
                         text = "Undo",
@@ -472,7 +565,7 @@ fun TracingCanvasPad(
                     containerColor = if (canEditStrokes) colors.cardBackground else colors.recessedBackground,
                     lipHeight = 3.dp,
                     shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                 ) {
                     Text(
                         text = "Clear",
