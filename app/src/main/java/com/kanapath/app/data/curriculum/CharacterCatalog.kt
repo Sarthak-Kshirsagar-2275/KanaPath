@@ -6,7 +6,8 @@ data class CharacterTileItem(
     val strokes: Int,
     val strokeHint: String,
     val meaning: String? = null,
-    val speakText: String = glyph
+    val speakText: String = glyph,
+    val isTraceable: Boolean = true
 )
 
 /**
@@ -186,6 +187,158 @@ object CharacterCatalog {
             CharacterTileItem("目", "me", 5, "1–2. Frame → 3–4. Inner bars → 5. Bottom", "Eye", "め"),
             CharacterTileItem("手", "te", 4, "1. Top slant → 2–3. Two bars → 4. Hook", "Hand", "て"),
             CharacterTileItem("心", "kokoro", 4, "1. Left dot → 2. Bowl → 3–4. Top dots", "Heart", "こころ")
+        )
+    )
+
+    val hiraganaDakutenGrid: List<List<CharacterTileItem?>> = listOf(
+        listOf(
+            CharacterTileItem("が", "ga", 3, "か (ka) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("ぎ", "gi", 4, "き (ki) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("ぐ", "gu", 1, "く (ku) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("げ", "ge", 3, "け (ke) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("ご", "go", 2, "こ (ko) + ゛ dakuten", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("ざ", "za", 3, "さ (sa) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("じ", "ji", 1, "し (shi) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("ず", "zu", 2, "す (su) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("ぜ", "ze", 3, "せ (se) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("ぞ", "zo", 1, "そ (so) + ゛ dakuten", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("だ", "da", 4, "た (ta) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("ぢ", "ji", 2, "ち (chi) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("づ", "zu", 1, "つ (tsu) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("で", "de", 1, "て (te) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("ど", "do", 2, "と (to) + ゛ dakuten", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("ば", "ba", 3, "は (ha) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("び", "bi", 1, "ひ (hi) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("ぶ", "bu", 4, "ふ (fu) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("べ", "be", 1, "へ (he) + ゛ dakuten", isTraceable = false),
+            CharacterTileItem("ぼ", "bo", 4, "ほ (ho) + ゛ dakuten", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("ぱ", "pa", 3, "は (ha) + ゜ handakuten", isTraceable = false),
+            CharacterTileItem("ぴ", "pi", 1, "ひ (hi) + ゜ handakuten", isTraceable = false),
+            CharacterTileItem("ぷ", "pu", 4, "ふ (fu) + ゜ handakuten", isTraceable = false),
+            CharacterTileItem("ぺ", "pe", 1, "へ (he) + ゜ handakuten", isTraceable = false),
+            CharacterTileItem("ぽ", "po", 4, "ほ (ho) + ゜ handakuten", isTraceable = false)
+        )
+    )
+
+    val hiraganaComboGrid: List<List<CharacterTileItem?>> = listOf(
+        listOf(
+            CharacterTileItem("きゃ", "kya", 2, "き + small ゃ", isTraceable = false),
+            null,
+            CharacterTileItem("きゅ", "kyu", 2, "き + small ゅ", isTraceable = false),
+            null,
+            CharacterTileItem("きょ", "kyo", 2, "き + small ょ", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("しゃ", "sha", 2, "し + small ゃ", isTraceable = false),
+            null,
+            CharacterTileItem("しゅ", "shu", 2, "し + small ゅ", isTraceable = false),
+            null,
+            CharacterTileItem("しょ", "sho", 2, "し + small ょ", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("ちゃ", "cha", 2, "ち + small ゃ", isTraceable = false),
+            null,
+            CharacterTileItem("ちゅ", "chu", 2, "ち + small ゅ", isTraceable = false),
+            null,
+            CharacterTileItem("ちょ", "cho", 2, "ち + small ょ", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("にゃ", "nya", 2, "に + small ゃ", isTraceable = false),
+            null,
+            CharacterTileItem("にゅ", "nyu", 2, "に + small ゅ", isTraceable = false),
+            null,
+            CharacterTileItem("にょ", "nyo", 2, "に + small ょ", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("ひゃ", "hya", 2, "ひ + small ゃ", isTraceable = false),
+            null,
+            CharacterTileItem("ひゅ", "hyu", 2, "ひ + small ゅ", isTraceable = false),
+            null,
+            CharacterTileItem("ひょ", "hyo", 2, "ひ + small ょ", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("みゃ", "mya", 2, "み + small ゃ", isTraceable = false),
+            null,
+            CharacterTileItem("みゅ", "myu", 2, "み + small ゅ", isTraceable = false),
+            null,
+            CharacterTileItem("みょ", "myo", 2, "み + small ょ", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("りゃ", "rya", 2, "り + small ゃ", isTraceable = false),
+            null,
+            CharacterTileItem("りゅ", "ryu", 2, "り + small ゅ", isTraceable = false),
+            null,
+            CharacterTileItem("りょ", "ryo", 2, "り + small ょ", isTraceable = false)
+        )
+    )
+
+    val katakanaDakutenGrid: List<List<CharacterTileItem?>> = listOf(
+        listOf(
+            CharacterTileItem("ガ", "ga", 2, "カ + ゛ dakuten", speakText = "が", isTraceable = false),
+            CharacterTileItem("ギ", "gi", 3, "キ + ゛ dakuten", speakText = "ぎ", isTraceable = false),
+            CharacterTileItem("グ", "gu", 2, "ク + ゛ dakuten", speakText = "ぐ", isTraceable = false),
+            CharacterTileItem("ゲ", "ge", 3, "ケ + ゛ dakuten", speakText = "げ", isTraceable = false),
+            CharacterTileItem("ゴ", "go", 2, "コ + ゛ dakuten", speakText = "ご", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("ザ", "za", 3, "サ + ゛ dakuten", speakText = "ざ", isTraceable = false),
+            CharacterTileItem("ジ", "ji", 3, "シ + ゛ dakuten", speakText = "じ", isTraceable = false),
+            CharacterTileItem("ズ", "zu", 2, "ス + ゛ dakuten", speakText = "ず", isTraceable = false),
+            CharacterTileItem("ゼ", "ze", 2, "セ + ゛ dakuten", speakText = "ぜ", isTraceable = false),
+            CharacterTileItem("ゾ", "zo", 2, "ソ + ゛ dakuten", speakText = "ぞ", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("ダ", "da", 3, "タ + ゛ dakuten", speakText = "だ", isTraceable = false),
+            CharacterTileItem("ヂ", "ji", 3, "チ + ゛ dakuten", speakText = "ぢ", isTraceable = false),
+            CharacterTileItem("ヅ", "zu", 3, "ツ + ゛ dakuten", speakText = "づ", isTraceable = false),
+            CharacterTileItem("デ", "de", 3, "テ + ゛ dakuten", speakText = "で", isTraceable = false),
+            CharacterTileItem("ド", "do", 2, "ト + ゛ dakuten", speakText = "ど", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("バ", "ba", 2, "ハ + ゛ dakuten", speakText = "ば", isTraceable = false),
+            CharacterTileItem("ビ", "bi", 2, "ヒ + ゛ dakuten", speakText = "び", isTraceable = false),
+            CharacterTileItem("ブ", "bu", 1, "フ + ゛ dakuten", speakText = "ぶ", isTraceable = false),
+            CharacterTileItem("ベ", "be", 1, "ヘ + ゛ dakuten", speakText = "べ", isTraceable = false),
+            CharacterTileItem("ボ", "bo", 4, "ホ + ゛ dakuten", speakText = "ぼ", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("パ", "pa", 2, "ハ + ゜ handakuten", speakText = "ぱ", isTraceable = false),
+            CharacterTileItem("ピ", "pi", 2, "ヒ + ゜ handakuten", speakText = "ぴ", isTraceable = false),
+            CharacterTileItem("プ", "pu", 1, "フ + ゜ handakuten", speakText = "ぷ", isTraceable = false),
+            CharacterTileItem("ペ", "pe", 1, "ヘ + ゜ handakuten", speakText = "ぺ", isTraceable = false),
+            CharacterTileItem("ポ", "po", 4, "ホ + ゜ handakuten", speakText = "ぽ", isTraceable = false)
+        )
+    )
+
+    val katakanaComboGrid: List<List<CharacterTileItem?>> = listOf(
+        listOf(
+            CharacterTileItem("キャ", "kya", 2, "キ + small ャ", speakText = "きゃ", isTraceable = false),
+            null,
+            CharacterTileItem("キュ", "kyu", 2, "キ + small ュ", speakText = "きゅ", isTraceable = false),
+            null,
+            CharacterTileItem("キョ", "kyo", 2, "キ + small ョ", speakText = "きょ", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("シャ", "sha", 2, "シ + small ャ", speakText = "しゃ", isTraceable = false),
+            null,
+            CharacterTileItem("シュ", "shu", 2, "シ + small ュ", speakText = "しゅ", isTraceable = false),
+            null,
+            CharacterTileItem("ショ", "sho", 2, "シ + small ョ", speakText = "しょ", isTraceable = false)
+        ),
+        listOf(
+            CharacterTileItem("チャ", "cha", 2, "チ + small ャ", speakText = "ちゃ", isTraceable = false),
+            null,
+            CharacterTileItem("チュ", "chu", 2, "チ + small ュ", speakText = "ちゅ", isTraceable = false),
+            null,
+            CharacterTileItem("チョ", "cho", 2, "チ + small ョ", speakText = "ちょ", isTraceable = false)
         )
     )
 
