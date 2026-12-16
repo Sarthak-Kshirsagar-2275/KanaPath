@@ -1,8 +1,10 @@
 package com.kanapath.app.data.repository
 
 import com.kanapath.app.data.model.Exercise
+import com.kanapath.app.domain.tracing.CharacterTemplates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -10,9 +12,9 @@ class JapaneseCurriculumRepositoryTest {
 
     @Test
     fun allLessonAndExerciseIdsAreUnique() {
-        assertEquals(6, JapaneseCurriculumRepository.units.size)
+        assertEquals(12, JapaneseCurriculumRepository.units.size)
         val lessons = JapaneseCurriculumRepository.allLessons
-        assertEquals(15, lessons.size)
+        assertEquals(27, lessons.size)
         val lessonIds = lessons.map { it.id }
         assertEquals("Lesson IDs must be unique", lessonIds.size, lessonIds.toSet().size)
 
@@ -42,6 +44,13 @@ class JapaneseCurriculumRepositoryTest {
                 }
                 is Exercise.CharacterTracing -> {
                     assertTrue("Stroke count must be positive in ${ex.id}", ex.strokes > 0)
+                    val template = CharacterTemplates.getTemplate(ex.character)
+                    assertNotNull("Missing KanjiVG template for ${ex.character} in ${ex.id}", template)
+                    assertEquals(
+                        "Stroke count mismatch for ${ex.character} in ${ex.id}",
+                        template!!.size,
+                        ex.strokes
+                    )
                 }
                 is Exercise.AudioFlashcard, is Exercise.GrammarTip -> Unit
             }
