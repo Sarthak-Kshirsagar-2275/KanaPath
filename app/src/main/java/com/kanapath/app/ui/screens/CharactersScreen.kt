@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -143,11 +144,15 @@ fun CharactersScreen(
         }
         HorizontalDivider(color = colors.cardBorder, thickness = 1.5.dp)
 
-        LazyColumn(
+        Box(
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            contentAlignment = Alignment.TopCenter
         ) {
+            LazyColumn(
+                modifier = Modifier.widthIn(max = 680.dp).fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
             item(key = "learn_characters_cta") {
                 DuoButton(
                     text = "Practice $scriptName",
@@ -245,6 +250,7 @@ fun CharactersScreen(
                         }
                     }
                 }
+            }
             }
         }
     }
