@@ -9,7 +9,9 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.kanapath.app.data.model.SrsEntry
 import com.kanapath.app.data.model.UserProgress
+import com.kanapath.app.domain.srs.SrsScheduler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -35,6 +37,7 @@ class ProgressDataStore(private val context: Context) {
         val LAST_COMPLETED_DATE = stringPreferencesKey("last_completed_date")
         val CHAR_MASTERY_JSON = stringPreferencesKey("char_mastery_json")
         val MISTAKE_IDS = stringSetPreferencesKey("mistake_ids")
+        val SRS_SCHEDULE_JSON = stringPreferencesKey("srs_schedule_json")
         val IS_DARK_THEME = booleanPreferencesKey("is_dark_theme")
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         val HAS_SEEN_ONBOARDING = booleanPreferencesKey("has_seen_onboarding")
@@ -61,6 +64,7 @@ class ProgressDataStore(private val context: Context) {
             lastCompletedDate = rawDate,
             charMastery = decodeMasteryMap(prefs[Keys.CHAR_MASTERY_JSON]),
             mistakeExerciseIds = prefs[Keys.MISTAKE_IDS] ?: emptySet(),
+            srsSchedule = decodeSrsMap(prefs[Keys.SRS_SCHEDULE_JSON]),
             isDarkTheme = prefs[Keys.IS_DARK_THEME] ?: false,
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
             hasSeenOnboarding = prefs[Keys.HAS_SEEN_ONBOARDING] ?: false
@@ -136,18 +140,28 @@ class ProgressDataStore(private val context: Context) {
     }
 
     suspend fun recordMistake(exerciseId: String) {
+        val todayEpoch = LocalDate.now().toEpochDay()
         context.progressDataStore.edit { prefs ->
             val current = prefs[Keys.MISTAKE_IDS] ?: emptySet()
             prefs[Keys.MISTAKE_IDS] = current + exerciseId
+
+            val srs = decodeSrsMap(prefs[Keys.SRS_SCHEDULE_JSON]).toMutableMap()
+            srs[exerciseId] = SrsScheduler.nextEntry(srs[exerciseId], isCorrect = false, todayEpochDay = todayEpoch)
+            prefs[Keys.SRS_SCHEDULE_JSON] = encodeSrsMap(srs)
         }
     }
 
     suspend fun clearMistake(exerciseId: String) {
+        val todayEpoch = LocalDate.now().toEpochDay()
         context.progressDataStore.edit { prefs ->
             val current = prefs[Keys.MISTAKE_IDS] ?: emptySet()
             if (exerciseId in current) {
                 prefs[Keys.MISTAKE_IDS] = current - exerciseId
             }
+
+            val srs = decodeSrsMap(prefs[Keys.SRS_SCHEDULE_JSON]).toMutableMap()
+            srs[exerciseId] = SrsScheduler.nextEntry(srs[exerciseId], isCorrect = true, todayEpochDay = todayEpoch)
+            prefs[Keys.SRS_SCHEDULE_JSON] = encodeSrsMap(srs)
         }
     }
 
@@ -220,6 +234,7 @@ class ProgressDataStore(private val context: Context) {
             }
             prefs[Keys.CHAR_MASTERY_JSON] = encodeMasteryMap(progress.charMastery)
             prefs[Keys.MISTAKE_IDS] = progress.mistakeExerciseIds
+            prefs[Keys.SRS_SCHEDULE_JSON] = encodeSrsMap(progress.srsSchedule)
             prefs[Keys.IS_DARK_THEME] = progress.isDarkTheme
             prefs[Keys.SOUND_ENABLED] = progress.soundEnabled
             prefs[Keys.HAS_SEEN_ONBOARDING] = progress.hasSeenOnboarding
@@ -243,6 +258,40 @@ class ProgressDataStore(private val context: Context) {
     private fun encodeMasteryMap(map: Map<String, Int>): String {
         val obj = JSONObject()
         map.forEach { (k, v) -> obj.put(k, v) }
+        return obj.toString()
+    }
+
+    private fun decodeSrsMap(raw: String?): Map<String, SrsEntry> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val obj = JSONObject(raw)
+            val result = mutableMapOf<String, SrsEntry>()
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val entry = obj.optJSONObject(key) ?: continue
+                result[key] = SrsEntry(
+                    intervalDays = entry.optInt("intervalDays", 0).coerceAtLeast(0),
+                    nextReviewEpochDay = entry.optLong("nextReviewEpochDay", 0L),
+                    repetitions = entry.optInt("repetitions", 0).coerceAtLeast(0)
+                )
+            }
+            result
+        }.getOrDefault(emptyMap())
+    }
+
+    private fun encodeSrsMap(map: Map<String, SrsEntry>): String {
+        val obj = JSONObject()
+        map.forEach { (k, entry) ->
+            obj.put(
+                k,
+                JSONObject().apply {
+                    put("intervalDays", entry.intervalDays)
+                    put("nextReviewEpochDay", entry.nextReviewEpochDay)
+                    put("repetitions", entry.repetitions)
+                }
+            )
+        }
         return obj.toString()
     }
 
