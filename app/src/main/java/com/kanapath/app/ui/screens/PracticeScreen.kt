@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -58,6 +59,7 @@ import com.kanapath.app.ui.theme.PiplupCobaltShadow
 
 @Composable
 fun PracticeScreen(
+    dueSrsCount: Int,
     mistakeCount: Int,
     masteredChars: Int,
     streak: Int,
@@ -66,6 +68,7 @@ fun PracticeScreen(
     hearts: Int,
     audioManager: JapaneseAudioManager,
     onRefillHearts: () -> Unit,
+    onStartDueSrsReview: () -> Unit,
     onStartMistakesReview: () -> Unit,
     onStartMixedReview: () -> Unit,
     onStartListeningDrill: () -> Unit,
@@ -174,6 +177,33 @@ fun PracticeScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = colors.subtleText
+                )
+            }
+
+            item {
+                val hasDue = dueSrsCount > 0
+                PracticeActionCard(
+                    title = "Spaced Repetition",
+                    subtitle = if (hasDue) {
+                        "Items scheduled for review today before they fade."
+                    } else {
+                        "No items due today — complete lessons to build your SRS deck."
+                    },
+                    badgeText = if (hasDue) {
+                        if (dueSrsCount == 1) "1 due" else "$dueSrsCount due"
+                    } else {
+                        "Up to date"
+                    },
+                    badgeColor = colors.accessibleBlueText,
+                    icon = Icons.Rounded.Schedule,
+                    accentColor = PiplupBlue,
+                    accentShadow = PiplupBlueShadow,
+                    iconTint = Color.White,
+                    enabled = hasDue,
+                    onClick = {
+                        audioManager.playTap()
+                        onStartDueSrsReview()
+                    }
                 )
             }
 

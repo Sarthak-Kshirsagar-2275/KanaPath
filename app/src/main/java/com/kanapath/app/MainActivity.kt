@@ -380,48 +380,62 @@ fun KanaPathRootApp(
                             }
                         )
 
-                        BottomTab.PRACTICE -> PracticeScreen(
-                            mistakeCount = progress.mistakeExerciseIds.size,
-                            masteredChars = progress.charMastery.values.count { it >= 100 },
-                            streak = progress.streak,
-                            dailyXpEarned = progress.dailyXpEarned,
-                            dailyXpGoal = progress.dailyXpGoal,
-                            hearts = progress.hearts,
-                            audioManager = appViewModel.audioManager,
-                            onRefillHearts = appViewModel::refillHearts,
-                            onStartMistakesReview = {
-                                launchLessonSession(
-                                    lessonId = null,
-                                    title = "Mistakes Review",
-                                    exercises = JapaneseCurriculumRepository.getExercisesForMistakes(progress.mistakeExerciseIds),
-                                    xpReward = 15
-                                )
-                            },
-                            onStartMixedReview = {
-                                launchLessonSession(
-                                    lessonId = null,
-                                    title = "Mixed Review",
-                                    exercises = JapaneseCurriculumRepository.getMixedReviewExercises(),
-                                    xpReward = 20
-                                )
-                            },
-                            onStartListeningDrill = {
-                                launchLessonSession(
-                                    lessonId = null,
-                                    title = "Listening Practice",
-                                    exercises = JapaneseCurriculumRepository.getListeningExercises(),
-                                    xpReward = 15
-                                )
-                            },
-                            onStartSpeedMatch = {
-                                launchLessonSession(
-                                    lessonId = null,
-                                    title = "Quick Match",
-                                    exercises = JapaneseCurriculumRepository.getSpeedMatchExercises(),
-                                    xpReward = 20
-                                )
+                        BottomTab.PRACTICE -> {
+                            val dueIds = remember(progress.srsSchedule) {
+                                com.kanapath.app.domain.srs.SrsScheduler.getDueIds(progress.srsSchedule)
                             }
-                        )
+                            PracticeScreen(
+                                dueSrsCount = dueIds.size,
+                                mistakeCount = progress.mistakeExerciseIds.size,
+                                masteredChars = progress.charMastery.values.count { it >= 100 },
+                                streak = progress.streak,
+                                dailyXpEarned = progress.dailyXpEarned,
+                                dailyXpGoal = progress.dailyXpGoal,
+                                hearts = progress.hearts,
+                                audioManager = appViewModel.audioManager,
+                                onRefillHearts = appViewModel::refillHearts,
+                                onStartDueSrsReview = {
+                                    launchLessonSession(
+                                        lessonId = null,
+                                        title = "Spaced Repetition",
+                                        exercises = JapaneseCurriculumRepository.getDueSrsExercises(dueIds),
+                                        xpReward = 20
+                                    )
+                                },
+                                onStartMistakesReview = {
+                                    launchLessonSession(
+                                        lessonId = null,
+                                        title = "Mistakes Review",
+                                        exercises = JapaneseCurriculumRepository.getExercisesForMistakes(progress.mistakeExerciseIds),
+                                        xpReward = 15
+                                    )
+                                },
+                                onStartMixedReview = {
+                                    launchLessonSession(
+                                        lessonId = null,
+                                        title = "Mixed Review",
+                                        exercises = JapaneseCurriculumRepository.getMixedReviewExercises(),
+                                        xpReward = 20
+                                    )
+                                },
+                                onStartListeningDrill = {
+                                    launchLessonSession(
+                                        lessonId = null,
+                                        title = "Listening Practice",
+                                        exercises = JapaneseCurriculumRepository.getListeningExercises(),
+                                        xpReward = 15
+                                    )
+                                },
+                                onStartSpeedMatch = {
+                                    launchLessonSession(
+                                        lessonId = null,
+                                        title = "Quick Match",
+                                        exercises = JapaneseCurriculumRepository.getSpeedMatchExercises(),
+                                        xpReward = 20
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
             }

@@ -53,6 +53,11 @@ class JapaneseCurriculumRepositoryTest {
                     )
                 }
                 is Exercise.AudioFlashcard, is Exercise.GrammarTip -> Unit
+                is Exercise.DialogueReading -> {
+                    val optionIds = ex.options.map { it.id }.toSet()
+                    assertTrue("Dialogue lines must not be empty in ${ex.id}", ex.lines.isNotEmpty())
+                    assertTrue("Missing correctId ${ex.correctId} in ${ex.id}", ex.correctId in optionIds)
+                }
             }
         }
     }

@@ -278,7 +278,8 @@ fun LessonScreen(
                     )
                     if (
                         (exercise is Exercise.MultipleChoice && !exercise.hideOptionSubtext) ||
-                        exercise is Exercise.WordBank
+                        exercise is Exercise.WordBank ||
+                        exercise is Exercise.DialogueReading
                     ) {
                         Spacer(modifier = Modifier.width(8.dp))
                         Box(
@@ -388,6 +389,15 @@ fun LessonScreen(
                             }
                         )
                     }
+
+                    is Exercise.DialogueReading -> DialogueReadingView(
+                        exercise = exercise,
+                        selectedOptionId = uiState.selectedChoiceId,
+                        showRomaji = uiState.showRomaji,
+                        locked = uiState.feedback != null,
+                        audioManager = audioManager,
+                        onSelectOption = lessonViewModel::selectChoice
+                    )
                 }
             }
 
@@ -1001,6 +1011,108 @@ private fun PairMatchingExerciseView(
                         style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DialogueReadingView(
+    exercise: Exercise.DialogueReading,
+    selectedOptionId: String?,
+    showRomaji: Boolean,
+    locked: Boolean,
+    audioManager: JapaneseAudioManager,
+    onSelectOption: (String) -> Unit
+) {
+    val colors = LocalPenguinColors.current
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            text = exercise.title,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.accessibleBlueText
+        )
+
+        exercise.lines.forEach { line ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colors.recessedBackground)
+                    .border(1.5.dp, colors.cardBorder, RoundedCornerShape(16.dp))
+                    .clickable { audioManager.speakJapanese(line.reading) }
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(PiplupBlue),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Rounded.VolumeUp,
+                        contentDescription = "Listen to ${line.speaker}",
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = line.speaker,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = colors.accessibleBlueText
+                    )
+                    Text(text = line.japanese, style = MaterialTheme.typography.titleMedium)
+                    if (showRomaji) {
+                        Text(
+                            text = "${line.romaji} · ${line.english}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.subtleText
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(text = exercise.question, style = MaterialTheme.typography.titleLarge)
+
+        exercise.options.forEach { option ->
+            val isSelected = selectedOptionId == option.id
+            DuoCard3D(
+                onClick = {
+                    if (!locked) {
+                        audioManager.playTap()
+                        onSelectOption(option.id)
+                    }
+                },
+                enabled = !locked,
+                modifier = Modifier.fillMaxWidth(),
+                containerColor = if (isSelected) colors.selectedBackground else colors.cardBackground,
+                borderColor = if (isSelected) PiplupBlue else colors.cardBorder,
+                shadowColor = if (isSelected) PiplupBlueShadow else colors.cardShadow
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    KanaVisualBadge(key = option.emoji, size = 36.dp)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = option.japanese, style = MaterialTheme.typography.titleMedium)
+                        if (showRomaji && option.romaji.isNotBlank()) {
+                            Text(
+                                text = option.romaji,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.subtleText
+                            )
+                        }
+                    }
                 }
             }
         }

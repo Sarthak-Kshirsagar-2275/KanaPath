@@ -3,6 +3,7 @@ package com.kanapath.app.data.curriculum
 import android.content.Context
 import com.kanapath.app.data.model.ChoiceCardOption
 import com.kanapath.app.data.model.CurriculumUnit
+import com.kanapath.app.data.model.DialogueLine
 import com.kanapath.app.data.model.Exercise
 import com.kanapath.app.data.model.GuidebookPhrase
 import com.kanapath.app.data.model.GuidebookTip
@@ -232,6 +233,41 @@ object CurriculumJsonLoader {
                     strokes = o.getInt("strokes"),
                     strokeHint = o.getString("strokeHint")
                 )
+
+                "DialogueReading" -> {
+                    val linesArr = o.getJSONArray("lines")
+                    val lines = List(linesArr.length()) { idx ->
+                        val l = linesArr.getJSONObject(idx)
+                        DialogueLine(
+                            speaker = l.getString("speaker"),
+                            japanese = l.getString("japanese"),
+                            reading = l.getString("reading"),
+                            romaji = l.getString("romaji"),
+                            english = l.getString("english")
+                        )
+                    }
+                    val optsArr = o.getJSONArray("options")
+                    val options = List(optsArr.length()) { idx ->
+                        val opt = optsArr.getJSONObject(idx)
+                        ChoiceCardOption(
+                            id = opt.getString("id"),
+                            japanese = opt.getString("japanese"),
+                            furigana = opt.getString("furigana"),
+                            romaji = opt.getString("romaji"),
+                            emoji = opt.optString("emoji", "chat")
+                        )
+                    }
+                    Exercise.DialogueReading(
+                        id = o.getString("id"),
+                        prompt = o.optString("prompt", "Read the dialogue"),
+                        title = o.getString("title"),
+                        lines = lines,
+                        question = o.getString("question"),
+                        options = options,
+                        correctId = o.getString("correctId"),
+                        solutionText = o.getString("solutionText")
+                    )
+                }
 
                 else -> error("Unknown exercise type: $type")
             }

@@ -84,6 +84,7 @@ class KanaPathUiTest {
         composeRule.setContent {
             KanaPathTheme {
                 PracticeScreen(
+                    dueSrsCount = 2,
                     mistakeCount = 0,
                     masteredChars = 5,
                     streak = 3,
@@ -92,6 +93,7 @@ class KanaPathUiTest {
                     hearts = 5,
                     audioManager = audio,
                     onRefillHearts = {},
+                    onStartDueSrsReview = {},
                     onStartMistakesReview = {},
                     onStartMixedReview = {},
                     onStartListeningDrill = {},

@@ -67,6 +67,10 @@ object JapaneseCurriculumRepository {
             .shuffled()
             .take(8)
 
+    fun getDueSrsExercises(dueIds: List<String>): List<Exercise> =
+        dueIds.mapNotNull { allExercisesById[it] }
+            .take(8)
+
     fun getMixedReviewExercises(): List<Exercise> = allLessons
         .flatMap { it.exercises }
         .filter { it !is Exercise.AudioFlashcard && it !is Exercise.GrammarTip }
