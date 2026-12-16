@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kanapath.app.audio.TtsAvailability
+import com.kanapath.app.domain.tracing.CharacterTemplates
 import com.kanapath.app.domain.tracing.NormalizedPoint
 import com.kanapath.app.domain.tracing.StrokeValidationResult
 import com.kanapath.app.domain.tracing.StrokeValidator
@@ -198,7 +199,8 @@ fun DuoCard3D(
                 indication = null,
                 enabled = enabled,
                 onClick = onClick
-            )
+            ),
+        propagateMinConstraints = true
     ) {
         Box(
             modifier = Modifier
@@ -209,7 +211,6 @@ fun DuoCard3D(
         )
         Box(
             modifier = Modifier
-                .fillMaxWidth()
                 .padding(bottom = lipHeight)
                 .offset(y = pressOffset)
                 .clip(shape)
@@ -308,7 +309,7 @@ fun TracingCanvasPad(
     var isPreviewPlaying by remember(character) { mutableStateOf(false) }
     val previewProgress = remember(character) { Animatable(0f) }
 
-    val validationResult = remember(completedStrokes.size, canvasSize, targetStrokes) {
+    val validationResult = remember(completedStrokes.size, canvasSize, targetStrokes, character) {
         if (canvasSize.width <= 0 || canvasSize.height <= 0) {
             StrokeValidationResult(false)
         } else {
@@ -320,7 +321,7 @@ fun TracingCanvasPad(
                     )
                 }
             }
-            StrokeValidator.validate(normalized, targetStrokes)
+            StrokeValidator.validate(normalized, targetStrokes, character)
         }
     }
 
@@ -462,26 +463,66 @@ fun TracingCanvasPad(
                 drawPointsPath(currentStroke, PiplupBlue)
 
                 if (isPreviewPlaying && targetStrokes > 0) {
-                    val strokeIdx = previewProgress.value.toInt().coerceIn(0, targetStrokes - 1)
-                    val t = (previewProgress.value - strokeIdx).coerceIn(0f, 1f)
-                    val yFrac = (0.28f + (strokeIdx.toFloat() / targetStrokes.toFloat()) * 0.44f).coerceIn(0.24f, 0.76f)
-                    val startX = size.width * 0.26f
-                    val endX = size.width * 0.74f
-                    val curX = startX + (endX - startX) * t
-                    val curY = size.height * yFrac
+                    val template = CharacterTemplates.getTemplate(character)
+                    if (template != null && template.isNotEmpty()) {
+                        val strokeIdx = previewProgress.value.toInt().coerceIn(0, template.lastIndex)
+                        val t = (previewProgress.value - strokeIdx).coerceIn(0f, 1f)
 
-                    drawLine(
-                        color = BeakGold.copy(alpha = 0.55f),
-                        start = Offset(startX, curY),
-                        end = Offset(curX, curY),
-                        strokeWidth = 10f,
-                        cap = StrokeCap.Round
-                    )
-                    drawCircle(
-                        color = BeakGold,
-                        radius = 12f,
-                        center = Offset(curX, curY)
-                    )
+                        for (completedIdx in 0 until strokeIdx) {
+                            val pts = template[completedIdx].map {
+                                Offset(it.x * size.width, it.y * size.height)
+                            }
+                            drawPointsPath(pts, BeakGold.copy(alpha = 0.4f))
+                        }
+
+                        val activeTemplate = template[strokeIdx]
+                        if (activeTemplate.size >= 2) {
+                            val totalSegs = activeTemplate.size - 1
+                            val scaled = t * totalSegs
+                            val segIdx = scaled.toInt().coerceIn(0, totalSegs - 1)
+                            val segT = (scaled - segIdx).coerceIn(0f, 1f)
+
+                            val partialOffsets = mutableListOf<Offset>()
+                            for (i in 0..segIdx) {
+                                val p = activeTemplate[i]
+                                partialOffsets.add(Offset(p.x * size.width, p.y * size.height))
+                            }
+                            val p0 = activeTemplate[segIdx]
+                            val p1 = activeTemplate[segIdx + 1]
+                            val tip = Offset(
+                                (p0.x + (p1.x - p0.x) * segT) * size.width,
+                                (p0.y + (p1.y - p0.y) * segT) * size.height
+                            )
+                            partialOffsets.add(tip)
+                            drawPointsPath(partialOffsets, BeakGold.copy(alpha = 0.7f))
+                            drawCircle(
+                                color = BeakGold,
+                                radius = 14f,
+                                center = tip
+                            )
+                        }
+                    } else {
+                        val strokeIdx = previewProgress.value.toInt().coerceIn(0, targetStrokes - 1)
+                        val t = (previewProgress.value - strokeIdx).coerceIn(0f, 1f)
+                        val yFrac = (0.28f + (strokeIdx.toFloat() / targetStrokes.toFloat()) * 0.44f).coerceIn(0.24f, 0.76f)
+                        val startX = size.width * 0.26f
+                        val endX = size.width * 0.74f
+                        val curX = startX + (endX - startX) * t
+                        val curY = size.height * yFrac
+
+                        drawLine(
+                            color = BeakGold.copy(alpha = 0.55f),
+                            start = Offset(startX, curY),
+                            end = Offset(curX, curY),
+                            strokeWidth = 10f,
+                            cap = StrokeCap.Round
+                        )
+                        drawCircle(
+                            color = BeakGold,
+                            radius = 12f,
+                            center = Offset(curX, curY)
+                        )
+                    }
                 }
             }
         }
