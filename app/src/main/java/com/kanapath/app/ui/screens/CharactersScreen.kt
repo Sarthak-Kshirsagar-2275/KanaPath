@@ -72,11 +72,20 @@ fun CharactersScreen(
 ) {
     val colors = LocalPenguinColors.current
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var kanaSubTab by rememberSaveable { mutableIntStateOf(0) } // 0 = Basic, 1 = Dakuten, 2 = Combo
     var tracingItem by remember { mutableStateOf<CharacterTileItem?>(null) }
 
     val gridRows = when (selectedTab) {
-        0 -> JapaneseCurriculumRepository.hiraganaGrid
-        1 -> JapaneseCurriculumRepository.katakanaGrid
+        0 -> when (kanaSubTab) {
+            1 -> com.kanapath.app.data.curriculum.CharacterCatalog.hiraganaDakutenGrid
+            2 -> com.kanapath.app.data.curriculum.CharacterCatalog.hiraganaComboGrid
+            else -> JapaneseCurriculumRepository.hiraganaGrid
+        }
+        1 -> when (kanaSubTab) {
+            1 -> com.kanapath.app.data.curriculum.CharacterCatalog.katakanaDakutenGrid
+            2 -> com.kanapath.app.data.curriculum.CharacterCatalog.katakanaComboGrid
+            else -> JapaneseCurriculumRepository.katakanaGrid
+        }
         else -> JapaneseCurriculumRepository.starterKanjiGrid
     }
 
@@ -141,6 +150,40 @@ fun CharactersScreen(
                     }
                 }
             }
+
+            if (selectedTab != 2) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf("Basic", "Dakuten (゛/゜)", "Combo (ゃ/ゅ/ょ)").forEachIndexed { idx, label ->
+                        val active = kanaSubTab == idx
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) colors.selectedBackground else colors.recessedBackground)
+                                .border(
+                                    1.dp,
+                                    if (active) PiplupBlue else colors.cardBorder,
+                                    RoundedCornerShape(10.dp)
+                                )
+                                .clickable {
+                                    audioManager.playTap()
+                                    kanaSubTab = idx
+                                }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = label,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (active) colors.accessibleBlueText else colors.subtleText
+                            )
+                        }
+                    }
+                }
+            }
         }
         HorizontalDivider(color = colors.cardBorder, thickness = 1.5.dp)
 
@@ -173,8 +216,8 @@ fun CharactersScreen(
                 Spacer(modifier = Modifier.height(6.dp))
             }
 
-            if (selectedTab != 2) {
-                item(key = "vowel_headers_$selectedTab") {
+            if (selectedTab != 2 && kanaSubTab != 2) {
+                item(key = "vowel_headers_${selectedTab}_$kanaSubTab") {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -194,7 +237,7 @@ fun CharactersScreen(
                 }
             }
 
-            itemsIndexed(gridRows, key = { idx, _ -> "${selectedTab}_row_$idx" }) { _, row ->
+            itemsIndexed(gridRows, key = { idx, _ -> "${selectedTab}_${kanaSubTab}_row_$idx" }) { _, row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -310,32 +353,69 @@ fun CharactersScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                TracingCanvasPad(
-                    character = item.glyph,
-                    targetStrokes = item.strokes,
-                    strokeHint = item.strokeHint,
-                    onStrokesChanged = { drawnCount = it },
-                    onValidationChanged = { isTracingValid = it.isValid }
-                )
+                if (item.isTraceable) {
+                    TracingCanvasPad(
+                        character = item.glyph,
+                        targetStrokes = item.strokes,
+                        strokeHint = item.strokeHint,
+                        onStrokesChanged = { drawnCount = it },
+                        onValidationChanged = { isTracingValid = it.isValid }
+                    )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
-                val buttonLabel = when {
-                    remaining == 0 && isTracingValid -> "Done (+25% Mastery)"
-                    remaining == 0 -> "Trace Inside Guide"
-                    remaining == 1 -> "Draw 1 More Stroke"
-                    else -> "Draw $remaining More Strokes"
+                    val buttonLabel = when {
+                        remaining == 0 && isTracingValid -> "Done (+25% Mastery)"
+                        remaining == 0 -> "Trace Inside Guide"
+                        remaining == 1 -> "Draw 1 More Stroke"
+                        else -> "Draw $remaining More Strokes"
+                    }
+                    DuoButton(
+                        text = buttonLabel,
+                        enabled = remaining == 0 && isTracingValid,
+                        onClick = {
+                            audioManager.playCorrect()
+                            onBoostMastery(item.glyph)
+                            tracingItem = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(colors.recessedBackground)
+                            .border(1.5.dp, colors.cardBorder, RoundedCornerShape(18.dp))
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = item.glyph,
+                            fontSize = 64.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = item.strokeHint,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.subtleText,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    DuoButton(
+                        text = "Listen & Mark Practiced (+25%)",
+                        onClick = {
+                            audioManager.speakJapanese(item.speakText)
+                            onBoostMastery(item.glyph)
+                            tracingItem = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
-                DuoButton(
-                    text = buttonLabel,
-                    enabled = remaining == 0 && isTracingValid,
-                    onClick = {
-                        audioManager.playCorrect()
-                        onBoostMastery(item.glyph)
-                        tracingItem = null
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
         }
     }
