@@ -52,6 +52,7 @@ data class LessonUiState(
     val mismatchPairIds: Pair<String, String>? = null,
     val hadMistakeInCurrentExercise: Boolean = false,
     val tracedStrokes: Int = 0,
+    val isTracingValid: Boolean = false,
     val feedback: FeedbackBannerState? = null,
     val isCompleted: Boolean = false
 ) {
@@ -88,7 +89,7 @@ data class LessonUiState(
             is Exercise.MultipleChoice -> selectedChoiceId != null
             is Exercise.WordBank -> placedChipIds.isNotEmpty()
             is Exercise.PairMatching -> matchedPairIds.size == ex.pairs.size
-            is Exercise.CharacterTracing -> tracedStrokes >= ex.strokes
+            is Exercise.CharacterTracing -> tracedStrokes >= ex.strokes && isTracingValid
             null -> false
         }
 }
@@ -224,9 +225,10 @@ class LessonViewModel(
         }
     }
 
-    fun updateTracedStrokes(strokeCount: Int) {
+    fun updateTracedStrokes(strokeCount: Int, isValid: Boolean = true) {
         _uiState.update { state ->
-            if (state.feedback != null) state else state.copy(tracedStrokes = strokeCount)
+            if (state.feedback != null) state
+            else state.copy(tracedStrokes = strokeCount, isTracingValid = isValid)
         }
     }
 
@@ -461,6 +463,7 @@ class LessonViewModel(
                     mismatchPairIds = null,
                     hadMistakeInCurrentExercise = false,
                     tracedStrokes = 0,
+                    isTracingValid = false,
                     feedback = null
                 )
             }.also(::persistState)
