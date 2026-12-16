@@ -11,14 +11,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -34,6 +37,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -228,146 +234,196 @@ fun KanaPathRootApp(
         return
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.background,
-                contentColor = colors.accessibleBlueText
-            ) {
-                NavigationBarItem(
-                    selected = currentTab == BottomTab.LEARN,
-                    onClick = { currentTab = BottomTab.LEARN },
-                    icon = { Icon(Icons.Rounded.Home, contentDescription = "Learn") },
-                    label = { Text("Learn", fontWeight = FontWeight.ExtraBold) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = colors.accessibleBlueText,
-                        selectedTextColor = colors.accessibleBlueText,
-                        indicatorColor = colors.selectedBackground
-                    )
-                )
-                NavigationBarItem(
-                    selected = currentTab == BottomTab.CHARACTERS,
-                    onClick = { currentTab = BottomTab.CHARACTERS },
-                    icon = { Icon(Icons.Rounded.Translate, contentDescription = "Characters") },
-                    label = { Text("Characters", fontWeight = FontWeight.ExtraBold) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = colors.accessibleBlueText,
-                        selectedTextColor = colors.accessibleBlueText,
-                        indicatorColor = colors.selectedBackground
-                    )
-                )
-                NavigationBarItem(
-                    selected = currentTab == BottomTab.PRACTICE,
-                    onClick = { currentTab = BottomTab.PRACTICE },
-                    icon = { Icon(Icons.Rounded.FitnessCenter, contentDescription = "Practice") },
-                    label = { Text("Practice", fontWeight = FontWeight.ExtraBold) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = colors.accessibleBlueText,
-                        selectedTextColor = colors.accessibleBlueText,
-                        indicatorColor = colors.selectedBackground
-                    )
-                )
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isWideScreen = maxWidth >= 600.dp
+
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                if (!isWideScreen) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        contentColor = colors.accessibleBlueText
+                    ) {
+                        NavigationBarItem(
+                            selected = currentTab == BottomTab.LEARN,
+                            onClick = { currentTab = BottomTab.LEARN },
+                            icon = { Icon(Icons.Rounded.Home, contentDescription = "Learn") },
+                            label = { Text("Learn", fontWeight = FontWeight.ExtraBold) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = colors.accessibleBlueText,
+                                selectedTextColor = colors.accessibleBlueText,
+                                indicatorColor = colors.selectedBackground
+                            )
+                        )
+                        NavigationBarItem(
+                            selected = currentTab == BottomTab.CHARACTERS,
+                            onClick = { currentTab = BottomTab.CHARACTERS },
+                            icon = { Icon(Icons.Rounded.Translate, contentDescription = "Characters") },
+                            label = { Text("Characters", fontWeight = FontWeight.ExtraBold) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = colors.accessibleBlueText,
+                                selectedTextColor = colors.accessibleBlueText,
+                                indicatorColor = colors.selectedBackground
+                            )
+                        )
+                        NavigationBarItem(
+                            selected = currentTab == BottomTab.PRACTICE,
+                            onClick = { currentTab = BottomTab.PRACTICE },
+                            icon = { Icon(Icons.Rounded.FitnessCenter, contentDescription = "Practice") },
+                            label = { Text("Practice", fontWeight = FontWeight.ExtraBold) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = colors.accessibleBlueText,
+                                selectedTextColor = colors.accessibleBlueText,
+                                indicatorColor = colors.selectedBackground
+                            )
+                        )
+                    }
+                }
             }
-        }
-    ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            when (currentTab) {
-                BottomTab.LEARN -> HomeScreen(
-                    units = appViewModel.units,
-                    streak = progress.streak,
-                    xp = progress.totalXp,
-                    dailyXpEarned = progress.dailyXpEarned,
-                    dailyXpGoal = progress.dailyXpGoal,
-                    hearts = progress.hearts,
-                    completedLessonIds = progress.completedLessonIds,
-                    unlockedLessonId = progress.unlockedLessonId,
-                    isDarkTheme = progress.isDarkTheme,
-                    soundEnabled = progress.soundEnabled,
-                    ttsAvailability = ttsAvailability,
-                    statusMessage = statusMessage,
-                    audioManager = appViewModel.audioManager,
-                    onToggleTheme = appViewModel::toggleDarkTheme,
-                    onToggleSound = appViewModel::toggleSoundEnabled,
-                    onRefillHearts = appViewModel::refillHearts,
-                    onResetProgress = appViewModel::resetProgress,
-                    onExportProgress = { exportLauncher.launch("kanapath-progress.json") },
-                    onImportProgress = { importLauncher.launch(arrayOf("application/json", "*/*")) },
-                    onClearStatusMessage = appViewModel::clearStatusMessage,
-                    onStartLesson = { lesson ->
-                        launchLessonSession(
-                            lessonId = lesson.id,
-                            title = lesson.title,
-                            exercises = lesson.exercises,
-                            xpReward = lesson.xpReward
+        ) { innerPadding ->
+            Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                if (isWideScreen) {
+                    NavigationRail(
+                        modifier = Modifier.fillMaxHeight().statusBarsPadding(),
+                        containerColor = MaterialTheme.colorScheme.background
+                    ) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        NavigationRailItem(
+                            selected = currentTab == BottomTab.LEARN,
+                            onClick = { currentTab = BottomTab.LEARN },
+                            icon = { Icon(Icons.Rounded.Home, contentDescription = "Learn") },
+                            label = { Text("Learn", fontWeight = FontWeight.ExtraBold) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = colors.accessibleBlueText,
+                                selectedTextColor = colors.accessibleBlueText,
+                                indicatorColor = colors.selectedBackground
+                            )
+                        )
+                        NavigationRailItem(
+                            selected = currentTab == BottomTab.CHARACTERS,
+                            onClick = { currentTab = BottomTab.CHARACTERS },
+                            icon = { Icon(Icons.Rounded.Translate, contentDescription = "Characters") },
+                            label = { Text("Characters", fontWeight = FontWeight.ExtraBold) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = colors.accessibleBlueText,
+                                selectedTextColor = colors.accessibleBlueText,
+                                indicatorColor = colors.selectedBackground
+                            )
+                        )
+                        NavigationRailItem(
+                            selected = currentTab == BottomTab.PRACTICE,
+                            onClick = { currentTab = BottomTab.PRACTICE },
+                            icon = { Icon(Icons.Rounded.FitnessCenter, contentDescription = "Practice") },
+                            label = { Text("Practice", fontWeight = FontWeight.ExtraBold) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = colors.accessibleBlueText,
+                                selectedTextColor = colors.accessibleBlueText,
+                                indicatorColor = colors.selectedBackground
+                            )
                         )
                     }
-                )
+                }
+                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    when (currentTab) {
+                        BottomTab.LEARN -> HomeScreen(
+                            units = appViewModel.units,
+                            streak = progress.streak,
+                            xp = progress.totalXp,
+                            dailyXpEarned = progress.dailyXpEarned,
+                            dailyXpGoal = progress.dailyXpGoal,
+                            hearts = progress.hearts,
+                            completedLessonIds = progress.completedLessonIds,
+                            unlockedLessonId = progress.unlockedLessonId,
+                            isDarkTheme = progress.isDarkTheme,
+                            soundEnabled = progress.soundEnabled,
+                            ttsAvailability = ttsAvailability,
+                            statusMessage = statusMessage,
+                            audioManager = appViewModel.audioManager,
+                            onToggleTheme = appViewModel::toggleDarkTheme,
+                            onToggleSound = appViewModel::toggleSoundEnabled,
+                            onSetDailyXpGoal = appViewModel::setDailyXpGoal,
+                            onRefillHearts = appViewModel::refillHearts,
+                            onResetProgress = appViewModel::resetProgress,
+                            onExportProgress = { exportLauncher.launch("kanapath-progress.json") },
+                            onImportProgress = { importLauncher.launch(arrayOf("application/json", "*/*")) },
+                            onClearStatusMessage = appViewModel::clearStatusMessage,
+                            onStartLesson = { lesson ->
+                                launchLessonSession(
+                                    lessonId = lesson.id,
+                                    title = lesson.title,
+                                    exercises = lesson.exercises,
+                                    xpReward = lesson.xpReward
+                                )
+                            }
+                        )
 
-                BottomTab.CHARACTERS -> CharactersScreen(
-                    charMastery = progress.charMastery,
-                    audioManager = appViewModel.audioManager,
-                    onBoostMastery = { glyph -> appViewModel.boostCharacterMastery(glyph, 25) },
-                    onStartCharacterDrill = { scriptTab ->
-                        val label = when (scriptTab) {
-                            1 -> "Katakana Practice"
-                            2 -> "Kanji Practice"
-                            else -> "Hiragana Practice"
-                        }
-                        launchLessonSession(
-                            lessonId = null,
-                            title = label,
-                            exercises = JapaneseCurriculumRepository.getCharacterDrillExercises(
-                                scriptTab = scriptTab,
-                                charMastery = progress.charMastery
-                            ),
-                            xpReward = 15
+                        BottomTab.CHARACTERS -> CharactersScreen(
+                            charMastery = progress.charMastery,
+                            audioManager = appViewModel.audioManager,
+                            onBoostMastery = { glyph -> appViewModel.boostCharacterMastery(glyph, 25) },
+                            onStartCharacterDrill = { scriptTab ->
+                                val label = when (scriptTab) {
+                                    1 -> "Katakana Practice"
+                                    2 -> "Kanji Practice"
+                                    else -> "Hiragana Practice"
+                                }
+                                launchLessonSession(
+                                    lessonId = null,
+                                    title = label,
+                                    exercises = JapaneseCurriculumRepository.getCharacterDrillExercises(
+                                        scriptTab = scriptTab,
+                                        charMastery = progress.charMastery
+                                    ),
+                                    xpReward = 15
+                                )
+                            }
                         )
-                    }
-                )
 
-                BottomTab.PRACTICE -> PracticeScreen(
-                    mistakeCount = progress.mistakeExerciseIds.size,
-                    masteredChars = progress.charMastery.values.count { it >= 100 },
-                    streak = progress.streak,
-                    dailyXpEarned = progress.dailyXpEarned,
-                    dailyXpGoal = progress.dailyXpGoal,
-                    hearts = progress.hearts,
-                    audioManager = appViewModel.audioManager,
-                    onRefillHearts = appViewModel::refillHearts,
-                    onStartMistakesReview = {
-                        launchLessonSession(
-                            lessonId = null,
-                            title = "Mistakes Review",
-                            exercises = JapaneseCurriculumRepository.getExercisesForMistakes(progress.mistakeExerciseIds),
-                            xpReward = 15
-                        )
-                    },
-                    onStartMixedReview = {
-                        launchLessonSession(
-                            lessonId = null,
-                            title = "Mixed Review",
-                            exercises = JapaneseCurriculumRepository.getMixedReviewExercises(),
-                            xpReward = 20
-                        )
-                    },
-                    onStartListeningDrill = {
-                        launchLessonSession(
-                            lessonId = null,
-                            title = "Listening Practice",
-                            exercises = JapaneseCurriculumRepository.getListeningExercises(),
-                            xpReward = 15
-                        )
-                    },
-                    onStartSpeedMatch = {
-                        launchLessonSession(
-                            lessonId = null,
-                            title = "Quick Match",
-                            exercises = JapaneseCurriculumRepository.getSpeedMatchExercises(),
-                            xpReward = 20
+                        BottomTab.PRACTICE -> PracticeScreen(
+                            mistakeCount = progress.mistakeExerciseIds.size,
+                            masteredChars = progress.charMastery.values.count { it >= 100 },
+                            streak = progress.streak,
+                            dailyXpEarned = progress.dailyXpEarned,
+                            dailyXpGoal = progress.dailyXpGoal,
+                            hearts = progress.hearts,
+                            audioManager = appViewModel.audioManager,
+                            onRefillHearts = appViewModel::refillHearts,
+                            onStartMistakesReview = {
+                                launchLessonSession(
+                                    lessonId = null,
+                                    title = "Mistakes Review",
+                                    exercises = JapaneseCurriculumRepository.getExercisesForMistakes(progress.mistakeExerciseIds),
+                                    xpReward = 15
+                                )
+                            },
+                            onStartMixedReview = {
+                                launchLessonSession(
+                                    lessonId = null,
+                                    title = "Mixed Review",
+                                    exercises = JapaneseCurriculumRepository.getMixedReviewExercises(),
+                                    xpReward = 20
+                                )
+                            },
+                            onStartListeningDrill = {
+                                launchLessonSession(
+                                    lessonId = null,
+                                    title = "Listening Practice",
+                                    exercises = JapaneseCurriculumRepository.getListeningExercises(),
+                                    xpReward = 15
+                                )
+                            },
+                            onStartSpeedMatch = {
+                                launchLessonSession(
+                                    lessonId = null,
+                                    title = "Quick Match",
+                                    exercises = JapaneseCurriculumRepository.getSpeedMatchExercises(),
+                                    xpReward = 20
+                                )
+                            }
                         )
                     }
-                )
+                }
             }
         }
     }
