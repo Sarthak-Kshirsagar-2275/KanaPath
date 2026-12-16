@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -88,7 +89,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            val appViewModel: KanaPathViewModel = viewModel()
+            val container = (application as KanaPathApplication).appContainer
+            val appViewModel: KanaPathViewModel = viewModel(
+                factory = KanaPathViewModel.Factory(container)
+            )
             val lessonViewModel: LessonViewModel = viewModel()
             val progress by appViewModel.progress.collectAsStateWithLifecycle()
 
@@ -160,11 +164,12 @@ fun KanaPathRootApp(
     }
 
     // Storage Access Framework launchers for local JSON backup & restore
+    val context = LocalContext.current
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         if (uri != null) {
-            appViewModel.exportProgress(uri)
+            appViewModel.exportProgress(uri, context.contentResolver)
         }
     }
 
@@ -172,7 +177,7 @@ fun KanaPathRootApp(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            appViewModel.importProgress(uri)
+            appViewModel.importProgress(uri, context.contentResolver)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.kanapath.app.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import com.kanapath.app.data.model.ChoiceCardOption
 import com.kanapath.app.data.model.Exercise
 import com.kanapath.app.data.model.MatchPair
@@ -149,5 +150,23 @@ class LessonViewModelTest {
             onCharacterTraced = {}
         )
         assertTrue("p1" in mistakes)
+    }
+
+    @Test
+    fun savedStateHandleRestoresMidLessonProgressAfterProcessDeath() {
+        val handle = SavedStateHandle()
+        val vm1 = LessonViewModel(handle)
+        val ex1 = com.kanapath.app.data.repository.JapaneseCurriculumRepository.allExercisesById.getValue("u1_l1_e1")
+        val ex2 = com.kanapath.app.data.repository.JapaneseCurriculumRepository.allExercisesById.getValue("u1_l1_e2")
+        vm1.startSession(lessonId = "u1_l1", lessonTitle = "Hiragana Vowels", exercises = listOf(ex1, ex2), xpReward = 20)
+        vm1.advanceToNext()
+        assertEquals(1, vm1.uiState.value.currentIndex)
+
+        // Simulate process death & ViewModel recreation with the same SavedStateHandle
+        val vm2 = LessonViewModel(handle)
+        assertEquals("u1_l1", vm2.uiState.value.lessonId)
+        assertEquals(1, vm2.uiState.value.currentIndex)
+        assertEquals(2, vm2.uiState.value.queue.size)
+        assertEquals(0.5f, vm2.uiState.value.progressFraction, 0.001f)
     }
 }

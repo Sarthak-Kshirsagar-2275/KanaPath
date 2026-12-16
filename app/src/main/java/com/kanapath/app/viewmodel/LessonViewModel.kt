@@ -1,8 +1,10 @@
 package com.kanapath.app.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kanapath.app.data.model.Exercise
+import com.kanapath.app.data.repository.JapaneseCurriculumRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -96,15 +98,77 @@ data class LessonUiState(
  * missed exercises deduct 1 heart (in curriculum lessons), trigger error haptic/audio
  * via one-shot effects, and are re-queued at the end of the session until answered correctly.
  */
-class LessonViewModel : ViewModel() {
+class LessonViewModel(
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle()
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(LessonUiState())
+    private val _uiState = MutableStateFlow(restoreStateFromSavedHandle())
     val uiState: StateFlow<LessonUiState> = _uiState.asStateFlow()
 
     private val _effects = Channel<LessonEffect>(Channel.BUFFERED)
     val effects: Flow<LessonEffect> = _effects.receiveAsFlow()
 
     private var mismatchClearJob: Job? = null
+
+    private fun persistState(state: LessonUiState) {
+        if (state.queue.isEmpty()) {
+            clearSavedState()
+            return
+        }
+        savedStateHandle[KEY_LESSON_ID] = state.lessonId
+        savedStateHandle[KEY_LESSON_TITLE] = state.lessonTitle
+        savedStateHandle[KEY_XP_REWARD] = state.xpReward
+        savedStateHandle[KEY_QUEUE_IDS] = ArrayList(state.queue.map { it.exercise.id })
+        savedStateHandle[KEY_QUEUE_RETRIES] = state.queue.map { it.isReviewRetry }.toBooleanArray()
+        savedStateHandle[KEY_CURRENT_INDEX] = state.currentIndex
+        savedStateHandle[KEY_INITIAL_COUNT] = state.initialCount
+        savedStateHandle[KEY_UNIQUE_COMPLETED] = state.uniqueCompletedCount
+        savedStateHandle[KEY_MISTAKE_COUNT] = state.mistakeCount
+        savedStateHandle[KEY_SHOW_ROMAJI] = state.showRomaji
+        savedStateHandle[KEY_IS_COMPLETED] = state.isCompleted
+    }
+
+    private fun clearSavedState() {
+        listOf(
+            KEY_LESSON_ID,
+            KEY_LESSON_TITLE,
+            KEY_XP_REWARD,
+            KEY_QUEUE_IDS,
+            KEY_QUEUE_RETRIES,
+            KEY_CURRENT_INDEX,
+            KEY_INITIAL_COUNT,
+            KEY_UNIQUE_COMPLETED,
+            KEY_MISTAKE_COUNT,
+            KEY_SHOW_ROMAJI,
+            KEY_IS_COMPLETED
+        ).forEach { savedStateHandle.remove<Any?>(it) }
+    }
+
+    private fun restoreStateFromSavedHandle(): LessonUiState {
+        val ids = savedStateHandle.get<ArrayList<String>>(KEY_QUEUE_IDS) ?: return LessonUiState()
+        val retries = savedStateHandle.get<BooleanArray>(KEY_QUEUE_RETRIES) ?: BooleanArray(ids.size)
+        val restoredQueue = ids.mapIndexedNotNull { idx, id ->
+            val ex = JapaneseCurriculumRepository.allExercisesById[id] ?: return@mapIndexedNotNull null
+            LessonQueueItem(ex, isReviewRetry = retries.getOrElse(idx) { false })
+        }
+        if (restoredQueue.isEmpty()) return LessonUiState()
+        val lessonId = savedStateHandle.get<String?>(KEY_LESSON_ID)
+        return LessonUiState(
+            lessonId = lessonId,
+            lessonTitle = savedStateHandle.get<String>(KEY_LESSON_TITLE).orEmpty(),
+            xpReward = savedStateHandle.get<Int>(KEY_XP_REWARD) ?: 20,
+            isPracticeMode = lessonId == null,
+            queue = restoredQueue,
+            currentIndex = (savedStateHandle.get<Int>(KEY_CURRENT_INDEX) ?: 0)
+                .coerceIn(0, restoredQueue.lastIndex),
+            initialCount = (savedStateHandle.get<Int>(KEY_INITIAL_COUNT) ?: restoredQueue.size)
+                .coerceAtLeast(1),
+            uniqueCompletedCount = savedStateHandle.get<Int>(KEY_UNIQUE_COMPLETED) ?: 0,
+            mistakeCount = savedStateHandle.get<Int>(KEY_MISTAKE_COUNT) ?: 0,
+            showRomaji = savedStateHandle.get<Boolean>(KEY_SHOW_ROMAJI) ?: true,
+            isCompleted = savedStateHandle.get<Boolean>(KEY_IS_COMPLETED) ?: false
+        )
+    }
 
     fun startSession(
         lessonId: String?,
@@ -114,7 +178,7 @@ class LessonViewModel : ViewModel() {
     ) {
         mismatchClearJob?.cancel()
         val items = exercises.map { LessonQueueItem(it, isReviewRetry = false) }
-        _uiState.value = LessonUiState(
+        val newState = LessonUiState(
             lessonId = lessonId,
             lessonTitle = lessonTitle,
             xpReward = xpReward,
@@ -124,15 +188,20 @@ class LessonViewModel : ViewModel() {
             initialCount = items.size,
             uniqueCompletedCount = 0
         )
+        _uiState.value = newState
+        persistState(newState)
     }
 
     fun clearSession() {
         mismatchClearJob?.cancel()
         _uiState.value = LessonUiState()
+        clearSavedState()
     }
 
     fun toggleRomaji() {
-        _uiState.update { it.copy(showRomaji = !it.showRomaji) }
+        _uiState.update { state ->
+            state.copy(showRomaji = !state.showRomaji).also(::persistState)
+        }
     }
 
     fun selectChoice(choiceId: String) {
@@ -353,7 +422,7 @@ class LessonViewModel : ViewModel() {
                         solutionMessage = solutionMessage,
                         queuedForReview = true
                     )
-                )
+                ).also(::persistState)
             }
             _effects.trySend(LessonEffect.PlayWrong)
         }
@@ -394,10 +463,24 @@ class LessonViewModel : ViewModel() {
                     tracedStrokes = 0,
                     feedback = null
                 )
-            }
+            }.also(::persistState)
         }
         if (completedNow) {
             _effects.trySend(LessonEffect.PlayComplete)
         }
+    }
+
+    private companion object {
+        const val KEY_LESSON_ID = "lesson_id"
+        const val KEY_LESSON_TITLE = "lesson_title"
+        const val KEY_XP_REWARD = "xp_reward"
+        const val KEY_QUEUE_IDS = "queue_ids"
+        const val KEY_QUEUE_RETRIES = "queue_retries"
+        const val KEY_CURRENT_INDEX = "current_index"
+        const val KEY_INITIAL_COUNT = "initial_count"
+        const val KEY_UNIQUE_COMPLETED = "unique_completed"
+        const val KEY_MISTAKE_COUNT = "mistake_count"
+        const val KEY_SHOW_ROMAJI = "show_romaji"
+        const val KEY_IS_COMPLETED = "is_completed"
     }
 }
