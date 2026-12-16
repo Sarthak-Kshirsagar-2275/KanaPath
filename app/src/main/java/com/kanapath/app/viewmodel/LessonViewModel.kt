@@ -90,6 +90,7 @@ data class LessonUiState(
             is Exercise.WordBank -> placedChipIds.isNotEmpty()
             is Exercise.PairMatching -> matchedPairIds.size == ex.pairs.size
             is Exercise.CharacterTracing -> tracedStrokes >= ex.strokes && isTracingValid
+            is Exercise.DialogueReading -> selectedChoiceId != null
             null -> false
         }
 }
@@ -377,6 +378,19 @@ class LessonViewModel(
                     item = item,
                     isCorrect = true,
                     solutionMessage = "${ex.character} (${ex.romaji}) traced nicely!",
+                    isPracticeMode = state.isPracticeMode,
+                    onLoseHeart = onLoseHeart,
+                    onRecordMistake = onRecordMistake,
+                    onClearMistake = onClearMistake
+                )
+            }
+
+            is Exercise.DialogueReading -> {
+                val isCorrect = state.selectedChoiceId == ex.correctId
+                applyGradedResult(
+                    item = item,
+                    isCorrect = isCorrect,
+                    solutionMessage = ex.solutionText,
                     isPracticeMode = state.isPracticeMode,
                     onLoseHeart = onLoseHeart,
                     onRecordMistake = onRecordMistake,

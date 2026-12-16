@@ -71,6 +71,20 @@ data class MatchPair(
     val meaning: String
 )
 
+data class DialogueLine(
+    val speaker: String,
+    val japanese: String,
+    val reading: String,
+    val romaji: String,
+    val english: String
+)
+
+data class SrsEntry(
+    val intervalDays: Int,
+    val nextReviewEpochDay: Long,
+    val repetitions: Int
+)
+
 sealed interface Exercise {
     val id: String
     val prompt: String
@@ -142,6 +156,18 @@ sealed interface Exercise {
         val strokes: Int,
         val strokeHint: String
     ) : Exercise
+
+    /** Short multi-line Japanese dialogue with audio playback and comprehension question. */
+    data class DialogueReading(
+        override val id: String,
+        override val prompt: String = "Read the dialogue",
+        val title: String,
+        val lines: List<DialogueLine>,
+        val question: String,
+        val options: List<ChoiceCardOption>,
+        val correctId: String,
+        val solutionText: String
+    ) : Exercise
 }
 
 data class UserProgress(
@@ -156,13 +182,14 @@ data class UserProgress(
     val lastCompletedDate: String? = null,
     val charMastery: Map<String, Int> = emptyMap(),
     val mistakeExerciseIds: Set<String> = emptySet(),
+    val srsSchedule: Map<String, SrsEntry> = emptyMap(),
     val isDarkTheme: Boolean = false,
     val soundEnabled: Boolean = true,
     val hasSeenOnboarding: Boolean = false
 ) {
     fun toJsonString(): String {
         val root = JSONObject()
-        root.put("version", 2)
+        root.put("version", 3)
         root.put("completedLessonIds", JSONArray(completedLessonIds.toList()))
         root.put("unlockedLessonId", unlockedLessonId)
         root.put("totalXp", totalXp)
@@ -180,6 +207,18 @@ data class UserProgress(
         charMastery.forEach { (k, v) -> masteryObj.put(k, v) }
         root.put("charMastery", masteryObj)
         root.put("mistakeExerciseIds", JSONArray(mistakeExerciseIds.toList()))
+        val srsObj = JSONObject()
+        srsSchedule.forEach { (k, entry) ->
+            srsObj.put(
+                k,
+                JSONObject().apply {
+                    put("intervalDays", entry.intervalDays)
+                    put("nextReviewEpochDay", entry.nextReviewEpochDay)
+                    put("repetitions", entry.repetitions)
+                }
+            )
+        }
+        root.put("srsSchedule", srsObj)
         root.put("isDarkTheme", isDarkTheme)
         root.put("soundEnabled", soundEnabled)
         root.put("hasSeenOnboarding", hasSeenOnboarding)
@@ -220,6 +259,21 @@ data class UserProgress(
                 }
             }
 
+            val srs = mutableMapOf<String, SrsEntry>()
+            val srsObj = root.optJSONObject("srsSchedule")
+            if (srsObj != null) {
+                val keys = srsObj.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    val item = srsObj.optJSONObject(key) ?: continue
+                    srs[key] = SrsEntry(
+                        intervalDays = item.optInt("intervalDays", 0).coerceAtLeast(0),
+                        nextReviewEpochDay = item.optLong("nextReviewEpochDay", 0L),
+                        repetitions = item.optInt("repetitions", 0).coerceAtLeast(0)
+                    )
+                }
+            }
+
             UserProgress(
                 completedLessonIds = completed,
                 unlockedLessonId = root.optString("unlockedLessonId", "u1_l1").ifBlank { "u1_l1" },
@@ -232,6 +286,7 @@ data class UserProgress(
                 lastCompletedDate = root.optString("lastCompletedDate", "").ifBlank { null },
                 charMastery = mastery,
                 mistakeExerciseIds = mistakes,
+                srsSchedule = srs,
                 isDarkTheme = root.optBoolean("isDarkTheme", false),
                 soundEnabled = root.optBoolean("soundEnabled", true),
                 hasSeenOnboarding = root.optBoolean("hasSeenOnboarding", false)
