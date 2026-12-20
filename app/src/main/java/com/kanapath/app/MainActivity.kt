@@ -8,6 +8,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,6 +72,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kanapath.app.data.model.Exercise
 import com.kanapath.app.data.repository.JapaneseCurriculumRepository
 import com.kanapath.app.ui.components.DuoButton
+import com.kanapath.app.ui.components.PenguinLaunchSplash
 import com.kanapath.app.ui.components.PiplupMascot
 import com.kanapath.app.ui.components.PiplupMood
 import com.kanapath.app.ui.screens.CharactersScreen
@@ -137,6 +142,7 @@ fun KanaPathRootApp(
     var inLesson by rememberSaveable { mutableStateOf(false) }
     var activeSavedLessonId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingRefillLessonId by remember { mutableStateOf<String?>(null) }
+    var showLaunchSplash by rememberSaveable { mutableStateOf(true) }
 
     // Recover gracefully if Android reclaimed the ViewModel while inLesson was true
     LaunchedEffect(inLesson, lessonUiState.queue.isEmpty()) {
@@ -483,13 +489,20 @@ fun KanaPathRootApp(
         )
     }
 
-    if (isProgressLoaded && !progress.hasSeenOnboarding) {
+    if (!showLaunchSplash && isProgressLoaded && !progress.hasSeenOnboarding) {
         OnboardingWelcomeDialog(
             onGetStarted = {
                 appViewModel.audioManager.playTap()
                 appViewModel.markOnboardingSeen()
             }
         )
+    }
+
+    AnimatedVisibility(
+        visible = showLaunchSplash,
+        exit = fadeOut(tween(260)) + scaleOut(targetScale = 1.06f, animationSpec = tween(260))
+    ) {
+        PenguinLaunchSplash(onFinished = { showLaunchSplash = false })
     }
 }
 

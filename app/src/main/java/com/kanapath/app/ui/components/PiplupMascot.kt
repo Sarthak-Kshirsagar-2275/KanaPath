@@ -28,7 +28,8 @@ enum class PiplupMood {
 fun PiplupMascot(
     modifier: Modifier = Modifier,
     size: Dp = 56.dp,
-    mood: PiplupMood = PiplupMood.HAPPY
+    mood: PiplupMood = PiplupMood.HAPPY,
+    wingFlapOffset: Float = 0f
 ) {
     val headSkyBlue = Color(0xFF7AD3F6)
     val capeCobalt = Color(0xFF2A58B5)
@@ -55,17 +56,17 @@ fun PiplupMascot(
             size = Size(w * 0.19f, h * 0.12f)
         )
 
-        // Flippers (wings raised if cheering)
+        // Flippers (wings raised if cheering, plus optional flap animation offset)
         val leftWingAngle = when (mood) {
             PiplupMood.CHEERING -> -42f
             PiplupMood.ENCOURAGING -> -20f
             else -> 18f
-        }
+        } - wingFlapOffset
         val rightWingAngle = when (mood) {
             PiplupMood.CHEERING -> 42f
             PiplupMood.ENCOURAGING -> 20f
             else -> -18f
-        }
+        } + wingFlapOffset
 
         rotate(degrees = leftWingAngle, pivot = Offset(w * 0.25f, h * 0.63f)) {
             drawOval(
